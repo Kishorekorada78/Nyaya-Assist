@@ -1,4 +1,5 @@
-﻿import { Guide, Verified } from "./Guide";
+﻿import { useVoice } from "./useVoice";
+import { Guide, Verified } from "./Guide";
 import { useState, useEffect, useRef } from "react";
 import { api, useAccount, type Chat, type Turn } from "./api";
 import { Brand, Lang, topics, useLang } from "./main";
@@ -457,6 +458,9 @@ const links = [
   ],
 ];
 export function Workspace({ path }: { path: string }) {
+  const {te}=useLang();
+  const [cloudReady,setCloudReady]=useState(false),[cloud,setCloud]=useState(false);
+  useEffect(()=>{api<{gemini:boolean}>("providers").then(x=>setCloudReady(x.gemini)).catch(()=>setCloudReady(false))},[]);
   const [replyLanguage, chooseLanguage] = useState(
     () => localStorage.getItem("nyaya.reply") || "auto",
   );
@@ -472,6 +476,9 @@ export function Workspace({ path }: { path: string }) {
     filter("");
     return () => window.speechSynthesis?.cancel();
   }, [path]);
+  const {listening,voice,processing,voiceStatus,voiceLabel}=useVoice(replyLanguage.startsWith("te") || (replyLanguage==="auto" && te) ? "te-IN":"en-IN",
+    phrase=>write(previous=>[previous,phrase].filter(Boolean).join(" ").slice(0,3000)),note,path);
+  useEffect(()=>setCloud(false),[path]);
   const page = path.split("/")[1] || "";
   const account = useAccount();
   const [turns, show] = useState<Turn[]>([]),
@@ -510,7 +517,8 @@ export function Workspace({ path }: { path: string }) {
   const [preview, setPreview] = useState<Preview>({});
   async function send() {
     const message = text.trim();
-    if (!message || busy) return;
+    if (!message || busy || listening) return;
+    setCloud(false);
     const seq = ++request.current;
     wait(true);
     note("");
@@ -521,14 +529,17 @@ export function Workspace({ path }: { path: string }) {
           if (request.current === seq) setPreview(source);
         }).catch(() => {});
       }
-      const r = await api<{ id?: string; reply: string }>("chat", {
+      const r = await api<{ id?: string; reply: string; route:string }>("chat", {
         id: chatId,
         message,
         save: saving && !!account.id,
         context: chatId ? [] : turns.slice(-6),
-        language: replyLanguage,
+        language: replyLanguage, cloud,
       });
       if (seq !== request.current) return;
+      if(r.route.startsWith("gemini"))note("Gemini · "+t("Check sources before relying on the answer.","ఆధారాలు తనిఖీ చేయండి."));
+      else if(r.route==="extract")note(t("Direct statutory text · local source","చట్టంలోని అసలు పాఠం"));
+      else if(cloud)note(t("Local response · Gemini was unavailable or unnecessary.","స్థానిక సమాధానం · Gemini అవసరం లేదు లేదా అందుబాటులో లేదు."));
       select(r.id);
       show([
         ...turns,
@@ -549,7 +560,7 @@ export function Workspace({ path }: { path: string }) {
     text.trim() || turns.at(-1)?.content.split("\n\nSources ·")[0] || "";
   const menu = [
     { id: "", icon: SquarePen, name: t("New chat", "కొత్త చాట్") },
-    { id: "verified", icon: ShieldCheck, name: "Verified answers" },
+    { id: "verified", icon: ShieldCheck, name: t("Verified answers","ధృవీకరించిన సమాధానాలు") },
     { id: "topics", icon: Scale, name: t("All topics", "అన్ని అంశాలు") },
     { id: "history", icon: History, name: t("Chat history", "చాట్ చరిత్ర") },
     { id: "sources", icon: Landmark, name: t("Legal sources", "చట్ట ఆధారాలు") },
@@ -871,7 +882,7 @@ export function Workspace({ path }: { path: string }) {
                 ))}
                 {busy && (
                   <article role="status">
-                    {t("Thinking locally…", "సమాధానం సిద్ధమవుతోంది…")}
+                    {t("Checking sources and preparing your answer…", "సమాధానం సిద్ధమవుతోంది…")}
                     {preview.code && preview.url?.startsWith("https://") && (
                       <p>
                         {t("Possible source", "సంబంధిత చట్టం")} ·{" "}
@@ -885,13 +896,17 @@ export function Workspace({ path }: { path: string }) {
                 <div ref={last} />
               </div>
               <div className="composer">
+                {cloudReady && <label className="flex items-center gap-2 text-left">
+                  <input type="checkbox" checked={cloud} disabled={busy} onChange={e=>setCloud(e.target.checked)}/>
+                  {t("Allow Google Gemini for this message and public legal extracts only. Omit personal details. Local fallback enabled.","ఈ సందేశం, చట్ట పాఠం మాత్రమే Google Geminiకి పంపడానికి అనుమతి. వ్యక్తిగత వివరాలు ఇవ్వవద్దు.")}
+                </label>}
                 <label className="reply-language">
                   <Languages size={16} />
                   {t("Reply in", "సమాధానం")}
                   <select
                     aria-label="Reply language"
                     value={replyLanguage}
-                    disabled={busy}
+                    disabled={busy||listening}
                     onChange={(e) => {
                       chooseLanguage(e.target.value);
                       localStorage.setItem("nyaya.reply", e.target.value);
@@ -951,21 +966,17 @@ export function Workspace({ path }: { path: string }) {
                     </button>
                     <button
                       aria-label="Microphone"
-                      onClick={() =>
-                        note(
-                          t(
-                            "Voice input requires the speech service.",
-                            "వాయిస్ సేవ ఇంకా అందుబాటులో లేదు.",
-                          ),
-                        )
-                      }
+                      aria-pressed={listening}
+                      disabled={busy || processing}
+                      onClick={voice}
                     >
+                      {listening && voiceLabel}
                       <Mic />
                     </button>
                     <button
                       className="send"
                       aria-label="Send"
-                      disabled={busy || !text.trim()}
+                      disabled={busy || listening || !text.trim()}
                       onClick={send}
                     >
                       <ArrowUp />
@@ -973,8 +984,9 @@ export function Workspace({ path }: { path: string }) {
                   </div>
                 </div>
               </div>
+              <small>{t("Tap the microphone, speak, then tap Stop. Audio stays on this device.","మైక్రోఫోన్ నొక్కి మాట్లాడండి. తర్వాత ఆపండి నొక్కండి. ఆడియో ఈ పరికరంలోనే ఉంటుంది.")}</small>
               <small role="status">
-                {notice ||
+                {voiceStatus || notice ||
                   t(
                     "Local AI · Verify responses with a lawyer. In immediate danger call 112.",
                     "స్థానిక AI · సమాధానాన్ని న్యాయవాదితో నిర్ధారించుకోండి. అత్యవసర పరిస్థితిలో 112.",

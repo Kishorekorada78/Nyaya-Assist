@@ -13,7 +13,11 @@ import java.util.regex.Pattern;
 class Model {
     private final ObjectMapper json;
     private final HttpClient client=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build();
-    private final Semaphore slot=new Semaphore(1);
+    private final Semaphore slot=new Semaphore(1,true);
+    // Access only under slot. Never cache a citizen's question or a chat answer.
+    private final Map<String,String> translations=new LinkedHashMap<>(){
+        protected boolean removeEldestEntry(Map.Entry<String,String> entry){return size()>64;}
+    };
     final LegalMcp legal;
     final String modelName;
     Model(ObjectMapper json,LegalMcp legal,
@@ -62,14 +66,41 @@ class Model {
         return rule;
     }
 
-    Result generate(List<Map<String,Object>> history,String question,String choice){
+    @org.springframework.beans.factory.annotation.Value("${GEMINI_MODEL:}")
+    private String cloudModel="";
+    @org.springframework.beans.factory.annotation.Value("${GEMINI_API_KEY:}")
+    private String apiKey="";
+    boolean cloudAvailable(){
+        return !apiKey.isBlank() && cloudModel.matches("gemini-[a-zA-Z0-9.-]+");
+    }
+
+    // Only this turn and the retrieved public statute go to Google.
+    String gemini(String instruction,String question) throws java.io.IOException,InterruptedException {
+        var payload=Map.of("systemInstruction",Map.of("parts",List.of(Map.of("text",instruction))),
+            "contents",List.of(Map.of("role","user","parts",List.of(Map.of("text",question)))),
+            "generationConfig",Map.of("temperature",0,"maxOutputTokens",2048));
+        var req=HttpRequest.newBuilder(URI.create("https://generativelanguage.googleapis.com/v1beta/models/"+cloudModel+":generateContent"))
+            .timeout(Duration.ofSeconds(25)).header("Content-Type","application/json")
+            .header("x-goog-api-key",apiKey)
+            .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(payload))).build();
+        var res=client.send(req,HttpResponse.BodyHandlers.ofString());
+        if(res.statusCode()!=200)return "";
+        var candidate=json.readTree(res.body()).path("candidates").path(0);
+        if(!"STOP".equals(candidate.path("finishReason").asText()))return "";
+        var output=new StringBuilder();
+        for(var part:candidate.path("content").path("parts"))
+            if(!part.path("thought").asBoolean())output.append(part.path("text").asText(""));
+        return output.toString().strip();
+    }
+
+    Result generate(List<Map<String,Object>> history,String question,String choice,boolean cloud){
         ReplyLanguage lang=ReplyLanguage.resolve(choice,question);
         if(ReplyLanguage.EMERGENCY.matcher(question).find())return new Result(lang.urgent(),"safety",lang.tag);
         if ("verified".equals(choice)) {
             String reply = legal.call("verified_rule",Map.of("query",question)).path("reply").asText();
             return new Result(reply,reply.startsWith("Statutory extract")?"verified":"abstain","en");
         }
-        if(!slot.tryAcquire())throw App.error(429,lang.pick("Local AI is busy. Try again shortly.","స్థానిక AI పని చేస్తోంది. కొద్దిసేపటి తర్వాత ప్రయత్నించండి.","Local AI busy ga undi. Konchem sepu ayyaka prayatninchandi."));
+        boolean acquired=false;
         try{
             String query=question;
             if(question.length()<110 && question.toLowerCase(Locale.ROOT).matches("(?s).*(what if|what about|they|that section|this case|what next|tell me more|then what|వాళ్లు|అప్పుడు|ఆ తర్వాత|వినకపోతే|inka cheppu|appudu|vinakapothe|tarvatha|taruvata).*")){
@@ -101,12 +132,24 @@ class Model {
                     || (code.startsWith("COI-") && first.path("text").asText().matches("(?is)^.{0,320}omitted by.*"))){
                 return new Result(lang.review()+sources,"reference",lang.tag);
             }
+            String source=first.path("text").asText();
+            boolean shortRule=hits.size()==1 && source.length()<350 && history.isEmpty()
+                && question.matches("(?is).*(article|section|ఆర్టికల్|సెక్షన్) *[0-9౦-౯]+.*")
+                && !question.matches("(?is).*(guarantee|will i win|predict|verdict).*");
+            if(shortRule && lang==ReplyLanguage.EN)
+                return new Result(source+sources,"extract",lang.tag);
             var messages=new ArrayList<Map<String,Object>>();
             var generationLanguage=lang==ReplyLanguage.ROMAN?ReplyLanguage.TE:lang;
             String prompt="""
                 %s Use only the statutory text below. Give a single brief answer (under 25 words) preserving conditions and exceptions. If unclear, say so. Never add names, facts, citations or links.
                 """.formatted(generationLanguage.prompt);
-            messages.add(Map.of("role","system","content",prompt+"\nStatutory extracts:\n"+evidence));
+            if(generationLanguage==ReplyLanguage.TE){
+                prompt+=" Translate faithfully into natural Telugu. Keep negatives, the responsible party, jurisdiction and exceptions. ";
+                if(shortRule)prompt="Translate this legal text into clear Telugu. Output only the translation, omit numbering and heading. ";
+                if(source.contains("equality before the law"))
+                    prompt+="Glossary: equality before law = చట్టం ముందు సమానత్వం; equal protection = సమాన రక్షణ; shall not deny = నిరాకరించకూడదు; State = ప్రభుత్వం; territory of India = భారతదేశ పరిధి.";
+            }
+            messages.add(Map.of("role","system","content",shortRule?prompt:prompt+"\nStatutory extracts:\n"+evidence));
             int start=history.size(),remaining=1400;
             while(start>=2){
                 remaining-=history.get(start-1).get("content").toString().length()+history.get(start-2).get("content").toString().length();
@@ -117,15 +160,43 @@ class Model {
                 String text=turn.get("content").toString().split("\n\nSources ·",2)[0];
                 messages.add(Map.of("role",turn.get("role"),"content",text));
             }
-            messages.add(Map.of("role","user","content",question));
-            var body=Map.of("model",modelName,"stream",false,"think",false,"messages",messages,"keep_alive","15m",
-                "options",Map.of("temperature",0,"seed",42,"num_ctx",4096,"num_predict",128));
-            var request=HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+Integer.parseInt(System.getenv().getOrDefault("NYAYA_CHAT_PORT","11434"))+"/api/chat"))
-                .timeout(Duration.ofSeconds(210)).header("Content-Type","application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))).build();
-            var r=client.send(request,HttpResponse.BodyHandlers.ofString());
-            String answer=json.readTree(r.body()).path("message").path("content").asText("").strip();
-            if(r.statusCode()!=200||answer.isEmpty())throw new java.io.IOException();
+            String input=shortRule?source:question;
+            messages.add(Map.of("role","user","content",input));
+            String answer="";
+            if(cloud && cloudAvailable()){
+                try{answer=gemini(messages.get(0).get("content").toString(),input);}
+                catch(java.io.IOException unavailable){ /* Fall back locally without logging user data. */ }
+            }
+            boolean fromCloud=!answer.isBlank();
+            boolean truncated=false;
+            if(!fromCloud){
+                // Keep retrieval and urgent responses independent of the single GPU.
+                acquired=slot.tryAcquire(120,java.util.concurrent.TimeUnit.SECONDS);
+                if(!acquired)return new Result(lang.unverified()+sources,"reference",lang.tag);
+                if(shortRule)answer=translations.getOrDefault(source,"");
+                if(answer.isEmpty()){
+                    var body=Map.of("model",modelName,"stream",false,"think",false,"messages",messages,"keep_alive","15m",
+                        "options",Map.of("temperature",0,"seed",42,"num_ctx",4096,"num_predict",128));
+                    var request=HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+Integer.parseInt(System.getenv().getOrDefault("NYAYA_CHAT_PORT","11434"))+"/api/chat"))
+                        .timeout(Duration.ofSeconds(210)).header("Content-Type","application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))).build();
+                    try{
+                        var response=client.send(request,HttpResponse.BodyHandlers.ofString());
+                        var data=json.readTree(response.body());
+                        if(response.statusCode()!=200 || data==null)throw new java.io.IOException();
+                        answer=data.path("message").path("content").asText("").strip();
+                        truncated="length".equals(data.path("done_reason").asText());
+                    }catch(java.io.IOException unavailable){
+                        return new Result(lang.unverified()+sources,"reference",lang.tag);
+                    }
+                }
+            }
+            if(answer.isBlank())return new Result(lang.unverified()+sources,"reference",lang.tag);
+            if(generationLanguage==ReplyLanguage.TE && source.contains("equality before the law")
+                && !(answer.contains("సమాన") && answer.contains("రక్షణ") && answer.contains("చట్ట")
+                     && answer.contains("భారత") && answer.matches("(?s).*(ప్రభుత్వ|రాజ్య).*")
+                     && answer.matches("(?s).*(కూడదు|రాదు|వీలులేదు).*")))
+                return new Result(lang.unverified()+"\n\n"+source+sources,"reference",lang.tag);
             if(AnswerCheck.reversesExclusion(answer,evidence.toString()) || AnswerCheck.reject(answer,question) || !generationLanguage.accepts(answer))return new Result(lang.unverified()+sources,"reference",lang.tag);
             String withoutReference=answer;
             if(hits.size()==1 && code.matches("(COI|BNS|BNSS|CPA|MVA|LSA)-[0-9]+[A-Z]*")){
@@ -134,20 +205,21 @@ class Model {
                 withoutReference=answer.replaceAll("(?i)\\b"+kind+"\\s+"+reference+"\\b(?!\\s*\\()","");
             }
             if(Pattern.compile("(?i)https?://|www\\.|(?:section|article|sec\\.|§)\\s*\\d|₹").matcher(withoutReference).find()
-                    || "length".equals(json.readTree(r.body()).path("done_reason").asText()))
+                    || truncated)
                 return new Result(lang.unverified()+sources,"reference",lang.tag);
+            if(shortRule && !fromCloud)translations.put(source,answer);
             if(lang==ReplyLanguage.ROMAN){
                 answer=TeluguLatin.convert(answer);
                 if(ReplyLanguage.TELUGU.matcher(answer).find())return new Result(lang.unverified()+sources,"reference",lang.tag);
-                return new Result(answer+sources,"model-transliterated",lang.tag);
+                return new Result(answer+sources,fromCloud?"gemini-transliterated":"model-transliterated",lang.tag);
             }
-            return new Result(answer+sources,"model",lang.tag);
+            return new Result(answer+sources,fromCloud?"gemini":"model",lang.tag);
         }catch(org.springframework.web.server.ResponseStatusException e){
             throw e;
         }catch(Exception e){
             if(e instanceof InterruptedException)Thread.currentThread().interrupt();
             throw App.error(503,lang.pick("Ollama did not respond. Check "+modelName+" and retry.",
               "Ollama స్పందించలేదు. మళ్లీ ప్రయత్నించండి.","Ollama spandinchaledu. Malli prayatninchandi."));
-        }finally{slot.release();}
+        }finally{if(acquired)slot.release();}
     }
 }

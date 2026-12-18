@@ -11,7 +11,7 @@ The local launcher compiles Model.java over the extracted bundled JAR. For anoth
 
 ## Guided complaint
 
-Open [Draft complaint](http://127.0.0.1:8086/#chat/draft) in Chrome and select Police refusing an FIR. Use Dictate on each step with fictional information. Allow microphone access if prompted. Speech may use a browser provider. If speech is unavailable, enter the answers manually. Example answers follow.
+Open [Draft complaint](http://127.0.0.1:8086/#chat/draft) in Chrome and select Police refusing an FIR. Use Dictate on each step with fictional information. Allow microphone access if prompted. Wait for the recording timer, speak, then click Stop. Wait for local transcription before continuing. If your browser blocks recording, use a short audio file or type. Example answers follow.
 
 1. Hyderabad, Telangana.
 2. Someone took my bicycle outside the market on 10 December at 5 pm without permission.
@@ -34,7 +34,7 @@ The benchmark uses the first 40 English questions from evaluation/questions.psv,
 
 The last run matched 40/40 citations. The original key-term rubric matched 38/40. BNS 319 uses “some other person” and BNSS 180 uses “other than” instead of the expected phrases. Ordered clause patterns added after reading outputs matched 40/40. These are development-set regression checks. Neither metric establishes legal correctness on new facts or general chat quality. No law teacher or student reviewed this run. For external review compare each question and reply in evaluation/mc2-results.json with its cited PDF, marking relevance, exceptions and completeness separately. Do not treat a citation alone as a correct answer.
 
-Browser tests simulate dictation callbacks, download five edited drafts, read back each PDF and exercise the redirect. Test real audio separately before presenting.
+Browser tests feed synthesized speech through a virtual microphone into local Whisper, download five edited drafts, read back each PDF and exercise the redirect. Check your physical microphone separately before presenting.
 
 ## Official references for template review
 

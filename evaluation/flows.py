@@ -1,18 +1,29 @@
 ﻿from playwright.sync_api import sync_playwright
 import pymupdf
+import subprocess,os,re
+from playwright.sync_api import expect
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 with sync_playwright() as pw, TemporaryDirectory(dir=".venv") as folder:
-    browser=pw.chromium.launch(channel="chrome",headless=True,args=["--disable-gpu","--disable-dev-shm-usage"])
+    # Chrome records real synthesized audio through a virtual input. No physical mic.
+    sample=Path(folder).resolve()/"sample.wav"
+    subprocess.run(["powershell.exe","-NoProfile","-Command",
+        "Add-Type -AssemblyName System.Speech; $s=New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+        "$s.SetOutputToWaveFile($env:NYAYA_SAMPLE); $s.Speak('My bicycle was stolen yesterday near the police station.'); $s.Dispose()"],
+        env={**os.environ,"NYAYA_SAMPLE":str(sample)},check=True)
+    browser=pw.chromium.launch(channel="chrome",headless=True,args=[
+        "--disable-gpu","--disable-dev-shm-usage","--use-fake-device-for-media-stream",
+        "--use-fake-ui-for-media-stream",f"--use-file-for-fake-audio-capture={sample}%noloop"])
     page=browser.new_page()
-    page.set_default_timeout(8000)
+    page.set_default_timeout(15000)
     page.on("pageerror",lambda e: print("browser error",e))
-    # Simulate recognition callbacks only, never request a physical mic in CI.
-    page.add_init_script("""window.SpeechRecognition=class {
-      start(){this.onresult({results:[[{transcript:"Sample District"}]]});this.onend()}
-      abort(){}
-    }""")
+    def record(button,field):
+        click(button)
+        page.get_by_text("Recording · 4s",exact=False).wait_for()
+        click("Stop" if button=="Dictate" else button)
+        expect(field).to_have_value(re.compile(".*bicycle.*stolen.*",re.I),timeout=100000)
+        print("Real transcription:",field.input_value(),flush=True)
     page.goto("http://127.0.0.1:8086/#chat/draft")
     def click(name):
         page.get_by_role("button",name=name,exact=True).click()
@@ -21,7 +32,7 @@ with sync_playwright() as pw, TemporaryDirectory(dir=".venv") as folder:
         ("Domestic violence","12(1)"),("Tenant eviction","106")]):
         click(name)
         for step in range(5):
-            if idx==0: click("Dictate")
+            if idx==0 and step==1: record("Dictate", page.locator("#guided"))
             else: page.locator("#guided").fill(f"Test detail {step}")
             click("Review draft" if step==4 else "Continue")
         field=page.get_by_label("Edit application")
@@ -31,7 +42,7 @@ with sync_playwright() as pw, TemporaryDirectory(dir=".venv") as folder:
         download.value.save_as(dest)
         with pymupdf.open(dest) as doc:
             text=" ".join(p.get_text() for p in doc)
-            assert section in text and "Edited end" in text and ("Sample District" if idx==0 else "Test detail 4") in text,text
+            assert section in text and "Edited end" in text and ("bicycle" if idx==0 else "Test detail 4") in text,text
         print(name,"passed",flush=True)
         click("Clear and start over")
     page.goto("http://127.0.0.1:8086/#chat/verified")
@@ -39,5 +50,21 @@ with sync_playwright() as pw, TemporaryDirectory(dir=".venv") as folder:
     click("Check source")
     page.get_by_text("District Legal Services Authority",exact=False).first.wait_for()
     print("redirect passed")
+    page.goto("http://127.0.0.1:8086/#chat")
+    message=page.get_by_label("Message",exact=True)
+    message.fill("Test")
+    record("Microphone",message)
+    assert message.input_value().startswith("Test ")
+    assert not page.locator("article").count()
+    page.get_by_role("combobox",name="Language",exact=True).select_option(label="తెలుగు")
+    page.goto("http://127.0.0.1:8086/#chat/draft")
+    click("పోలీసులు ఎఫ్‌ఐఆర్ నమోదు చేయకపోతే")
+    for step in range(5):
+        page.locator("#guided").fill("పరీక్ష")
+        click("ముసాయిదా పరిశీలించండి" if step==4 else "కొనసాగించండి")
+    draft=page.get_by_label("Edit application").input_value()
+    assert "పరీక్ష" in draft and "173(4)" in draft and "సంతకం" in draft
+    assert page.get_by_role("button", name="ముద్రించండి / PDFగా సేవ్ చేయండి").is_visible()
+    print("chat speech recognition and Telugu draft passed")
     browser.close()
 

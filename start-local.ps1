@@ -25,8 +25,9 @@ try {
   & "$jdk\jar.exe" xf "$PSScriptRoot\backend\target\nyaya-1.0.jar" BOOT-INF
   if ($LASTEXITCODE) {throw 'Could not extract application'}
 } finally {Pop-Location}
+Copy-Item backend/src/main/resources/application.properties "$runtime\BOOT-INF\classes\application.properties" -Force
 $cp="$runtime\BOOT-INF\classes;$runtime\BOOT-INF\lib\*"
-& "$jdk\javac.exe" -proc:none -encoding UTF-8 -cp $cp -d "$runtime\BOOT-INF\classes" backend/src/main/java/nyaya/Model.java
+& "$jdk\javac.exe" -parameters -proc:none -encoding UTF-8 -cp $cp -d "$runtime\BOOT-INF\classes" backend/src/main/java/nyaya/Model.java backend/src/main/java/nyaya/App.java
 if ($LASTEXITCODE) {throw 'Model compilation failed'}
 $env:NYAYA_DB_PASSWORD=[Net.NetworkCredential]::new('',(Import-Clixml .venv\db.xml)).Password
 $env:NYAYA_CHAT_PORT='11435'

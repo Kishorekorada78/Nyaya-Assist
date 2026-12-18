@@ -30,6 +30,42 @@ public class App {
         if(++attempts>30)throw error(429,"Too many attempts. Try again in a minute.");
     }
     final SecureRandom random=new SecureRandom();
+    private final java.util.concurrent.Semaphore dictation = new java.util.concurrent.Semaphore(1);
+
+    @PostMapping(value="/dictate", consumes="application/octet-stream")
+    Object dictate(HttpServletRequest req, @RequestParam String language) {
+        if (!Set.of("en","te").contains(language)) throw error(400,"Unsupported language.");
+        final int limit = 32000 * 61;
+        if (req.getContentLengthLong() > limit) throw error(413,"Recording too long.");
+        if (!dictation.tryAcquire()) throw error(429,"Another recording is being transcribed.");
+        Process worker = null;
+        try {
+            byte[] pcm = req.getInputStream().readNBytes(limit+1);
+            if (pcm.length > limit) throw error(413,"Recording too long.");
+            if (pcm.length < 9600 || pcm.length%2 != 0) throw error(422,"Recording too short.");
+            var builder = new ProcessBuilder(".venv/Scripts/python.exe","-X","utf8",
+                    "tools/transcribe.py",language);
+            builder.environment().remove("NYAYA_DB_PASSWORD");
+            builder.environment().remove("GEMINI_API_KEY");
+            builder.redirectError(ProcessBuilder.Redirect.DISCARD);
+            worker = builder.start();
+            try (var stream = worker.getOutputStream()) { stream.write(pcm); }
+            if (!worker.waitFor(90,java.util.concurrent.TimeUnit.SECONDS))
+                throw error(504,"Transcription timed out.");
+            if (worker.exitValue()!=0) throw error(503,"Local speech model unavailable.");
+            String text = new String(worker.getInputStream().readAllBytes(),StandardCharsets.UTF_8).strip();
+            if (text.isBlank()) throw error(422,"No speech detected.");
+            return Map.of("text",text);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw error(503,"Transcription interrupted.");
+        } catch (java.io.IOException e) {
+            throw error(503,"Cannot start local speech recognition.");
+        } finally {
+            if (worker!=null && worker.isAlive()) worker.destroyForcibly();
+            dictation.release();
+        }
+    }
     final Pbkdf2PasswordEncoder passwords=new Pbkdf2PasswordEncoder("",16,600000,
         Pbkdf2PasswordEncoder.SecretKeyFactoryAlgorithm.PBKDF2WithHmacSHA256);
     final String dummy=passwords.encode(UUID.randomUUID().toString());
@@ -91,6 +127,9 @@ public class App {
     long owner(HttpServletRequest req){
         var u=current(req);if(u==null)throw error(401,"Please log in.");return u.id;
     }
+    @GetMapping("/providers") Object providers(){
+        return Map.of("gemini", model.cloudAvailable());
+    }
     @GetMapping("/me") Object me(HttpServletRequest req){
         User u=current(req);return u==null?Map.of():u;
     }
@@ -151,7 +190,7 @@ public class App {
         if(title.isBlank()||title.length()>160)throw error(400,"Use 1–160 characters.");
         db.update("update chats set title=? where id=? and owner=?",title,id,owner(req));return Map.of();
     }
-    record Ask(UUID id,String message,String language,boolean save,List<Map<String,String>> context){}
+    record Ask(boolean cloud, UUID id,String message,String language,boolean save,List<Map<String,String>> context){}
     @GetMapping("/laws") Object laws(){return model.legal.call("list_sources",Map.of());}
     @GetMapping("/laws/{code}") Object law(@PathVariable String code){
         var hit=model.legal.call("get_provision",Map.of("code",code));
@@ -180,7 +219,7 @@ public class App {
             if(("assistant".equals(role)||"user".equals(role))&&content!=null&&content.length()<=4000)
                 turns.add(Map.of("role",role,"content",content));
         }
-        Model.Result result=model.generate(turns,q,ask.language);
+        Model.Result result=model.generate(turns,q,ask.language,ask.cloud);
         String reply=result.text();
         if(ask.save && user!=null){
             UUID id=ask.id==null?UUID.randomUUID():ask.id;

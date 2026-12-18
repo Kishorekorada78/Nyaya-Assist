@@ -1,4 +1,7 @@
-﻿import { useState, useRef, useEffect } from "react";
+﻿import { useState } from "react";
+import { useLang } from "./main";
+import { useVoice } from "./useVoice";
+import { teluguFlows } from "./teluguFlows";
 import { Mic, Download, ArrowRight } from "lucide-react";
 import { api } from "./api";
 
@@ -100,52 +103,19 @@ export function Guide({
   const [id, choose] = useState(-1),
     [step, go] = useState(0),
     [answers, set] = useState<string[]>([]),
-    [status, note] = useState(""),
-    [listening, listen] = useState(false);
-  const mic = useRef<any>(null);
-  useEffect(
-    () => () => {
-      mic.current?.abort();
-      mic.current = null;
-    },
-    [],
-  );
-  const f = flows[id];
-  function voice() {
-    if (listening) {
-      mic.current?.stop();
-      return;
-    }
-    const w = window as any,
-      Speech = w.SpeechRecognition || w.webkitSpeechRecognition;
-    if (!Speech)
-      return note("Voice unavailable. Try Chrome or type your answer.");
-    const r = new Speech();
-    mic.current = r;
-    r.lang = "en-IN";
-    r.onresult = (e: any) => {
-      if (mic.current === r)
-        update(
-          [answers[step], e.results[0][0].transcript].filter(Boolean).join(" "),
-        );
-    };
-    r.onerror = () =>
-      note("Speech unavailable. Check microphone permissions or type instead.");
-    r.onend = () => {
-      if (mic.current === r) {
-        listen(false);
-        mic.current = null;
-      }
-    };
-    try {
-      note("");
-      listen(true);
-      r.start();
-    } catch {
-      listen(false);
-      note("Could not start microphone. Type instead.");
-    }
-  }
+    [status, note] = useState("");
+  const { te, t } = useLang();
+  const choices = te
+    ? flows.map((flow, i) => ({ ...flow, ...teluguFlows[i] }))
+    : flows;
+  const f = choices[id];
+  const { voice, listening, processing, voiceLabel, voiceStatus, upload } =
+    useVoice(
+      te ? "te-IN" : "en-IN",
+      (phrase) => update([answers[step], phrase].filter(Boolean).join(" ")),
+      note,
+      id + "-" + step,
+    );
   function update(value: string) {
     const a = [...answers];
     a[step] = value;
@@ -155,10 +125,12 @@ export function Guide({
     return (
       <>
         <p>
-          Choose a situation. Answer five questions, then edit and download your
-          draft. Nothing is filed.
+          {t(
+            "Choose a situation. Answer five questions, then edit and download your draft. Nothing is filed.",
+            "పరిస్థితి ఎంచుకుని ఐదు ప్రశ్నలకు జవాబివ్వండి. ముసాయిదాను సవరించి డౌన్‌లోడ్ చేసుకోండి. ఇది స్వయంగా దాఖలు కాదు.",
+          )}
         </p>
-        {flows.map((flow, i) => (
+        {choices.map((flow, i) => (
           <button
             key={flow.title}
             className="item flex justify-between items-center text-left"
@@ -168,30 +140,44 @@ export function Guide({
             <ArrowRight size={17} />
           </button>
         ))}
-        <button className="chip" onClick={() => edit("To,\n\nSubject: ")}>
-          Write from scratch
+        <button
+          className="chip"
+          onClick={() => edit(t("To,\n\nSubject: ", "కు,\n\nవిషయం: "))}
+        >
+          {t("Write from scratch", "సొంతంగా రాయండి")}
         </button>
       </>
     );
   const questions = [
-    "District • Which district and state should receive this application?",
+    t(
+      "District • Which district and state should receive this application?",
+      "జిల్లా • దరఖాస్తు ఏ జిల్లా, రాష్ట్రానికి పంపాలి?",
+    ),
     ...(f?.ask || []),
-    "Evidence • Which documents or witnesses can you safely identify? Say none if unavailable.",
-    "Applicant • What name and safe contact should appear? Use placeholders if needed.",
+    t(
+      "Evidence • Which documents or witnesses can you safely identify? Say none if unavailable.",
+      "ఆధారాలు • సురక్షితంగా చెప్పగల పత్రాలు లేదా సాక్షుల వివరాలు ఏమిటి? లేకుంటే లేవని రాయండి.",
+    ),
+    t(
+      "Applicant • What name and safe contact should appear? Use placeholders if needed.",
+      "దరఖాస్తుదారు • పేరు, సురక్షితంగా సంప్రదించే వివరాలు ఏమిటి? అవసరమైతే తరువాత పూరించండి.",
+    ),
   ];
   function next() {
     if (step === 4)
       edit(
         [
-          "To: " + f.to + ", " + answers[0],
-          "Date: " + new Date().toLocaleDateString("en-IN"),
-          "Subject: " + f.title + " — request for assistance",
+          t("To: ", "కు: ") + f.to + ", " + answers[0],
+          t("Date: ", "తేదీ: ") + new Date().toLocaleDateString("en-IN"),
+          t("Subject: ", "విషయం: ") +
+            f.title +
+            t(" — request for assistance", " — సహాయం కోసం అభ్యర్థన"),
           f.request,
           ...answers
             .slice(1)
             .map((a, i) => questions[i + 1].split(" •")[0] + ": " + a),
-          "Legal basis for review: " + f.law,
-          "Signature: __________________",
+          t("Legal basis for review: ", "పరిశీలించాల్సిన చట్టం: ") + f.law,
+          t("Signature: __________________", "సంతకం: __________________"),
         ].join("\n\n"),
       );
     else go(step + 1);
@@ -204,15 +190,20 @@ export function Guide({
     <>
       {id === 3 && (
         <strong>
-          In immediate danger? Move to safety if possible and call 112. Use a
-          private device.
+          {t(
+            "In immediate danger? Move to safety if possible and call 112. Use a private device.",
+            "వెంటనే ప్రమాదం ఉంటే సాధ్యమైతే సురక్షిత ప్రదేశానికి వెళ్లి 112కు కాల్ చేయండి. వ్యక్తిగత పరికరం వాడండి.",
+          )}
         </strong>
       )}
       {draft ? (
         <>
           <p>
-            {f?.next} Check facts, local rules and deadlines with legal aid
-            before submission.
+            {f?.next}{" "}
+            {t(
+              "Check facts, local rules and deadlines with legal aid before submission.",
+              "సమర్పించే ముందు వివరాలు, స్థానిక నియమాలు, గడువు న్యాయ సహాయంతో తనిఖీ చేయండి.",
+            )}
           </p>
           <textarea
             className="draft"
@@ -234,28 +225,30 @@ export function Guide({
               }
             >
               <Download />
-              {unicode ? "Print / Save as PDF" : "Download PDF"}
+              {unicode
+                ? t("Print / Save as PDF", "ముద్రించండి / PDFగా సేవ్ చేయండి")
+                : t("Download PDF", "PDF డౌన్‌లోడ్")}
             </button>
             <button className="chip" onClick={() => window.print()}>
-              Print
+              {t("Print", "ముద్రించండి")}{" "}
             </button>
             <button
               className="chip"
               onClick={() =>
                 navigator.clipboard.writeText(draft).then(
-                  () => note("Copied"),
+                  () => note(t("Copied", "కాపీ అయింది")),
                   () => note("Select and copy the draft manually."),
                 )
               }
             >
-              Copy
+              {t("Copy", "కాపీ")}{" "}
             </button>
           </div>
         </>
       ) : (
         <>
           <small>
-            {f.title} · {step + 1} of 5
+            {f.title} · {step + 1} / 5
           </small>
           <progress
             className="w-full accent-emerald-700"
@@ -268,11 +261,14 @@ export function Guide({
             className="border rounded-xl p-4"
             rows={4}
             value={answers[step] || ""}
+            disabled={listening}
             onChange={(e) => update(e.target.value)}
           />
           <small>
-            Optional English dictation may send audio to your browser’s speech
-            provider. Type for privacy. Review each answer before continuing.
+            {t(
+              "Tap Dictate, speak, then tap Stop. Audio is transcribed locally. Review the text before continuing.",
+              "మాట్లాడండి నొక్కి మాట్లాడిన తర్వాత ఆపండి నొక్కండి. ఆడియో ఈ పరికరంలోనే వచనంగా మారుతుంది.",
+            )}
           </small>
           <div className="flex gap-3 flex-wrap">
             {step > 0 && (
@@ -281,24 +277,45 @@ export function Guide({
                 disabled={listening}
                 onClick={() => go(step - 1)}
               >
-                Back
+                {t("Back", "వెనుకకు")}{" "}
               </button>
             )}
-            <button className="btn outline" onClick={voice}>
+            <button
+              className="btn outline"
+              disabled={processing}
+              onClick={voice}
+            >
               <Mic />
-              {listening ? "Stop" : "Dictate"}
+              {voiceLabel}
             </button>
             <button
               className="btn"
               disabled={listening || !answers[step]?.trim()}
               onClick={next}
             >
-              {step === 4 ? "Review draft" : "Continue"}
+              {step === 4
+                ? t("Review draft", "ముసాయిదా పరిశీలించండి")
+                : t("Continue", "కొనసాగించండి")}
             </button>
           </div>
         </>
       )}
-      <small role="status">{status}</small>
+      {!draft && !listening && (
+        <label className="cursor-pointer underline justify-self-start">
+          {t("Use audio file instead", "ఆడియో ఫైల్ ఎంచుకోండి")}
+          <input
+            className="sr-only"
+            type="file"
+            accept="audio/*"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) upload(file);
+            }}
+          />
+        </label>
+      )}
+      <small role="status">{voiceStatus || status}</small>
       <button
         className="justify-self-start underline"
         disabled={listening}
@@ -310,21 +327,24 @@ export function Guide({
           note("");
         }}
       >
-        Clear and start over
+        {t("Clear and start over", "చెరిపి మళ్లీ ప్రారంభించండి")}
       </button>
     </>
   );
 }
 
 export function Verified() {
+  const { t } = useLang();
   const [q, set] = useState(""),
     [reply, show] = useState(""),
     [busy, wait] = useState(false);
   return (
     <>
       <p>
-        Ask for an English statutory rule. This search checks the wording
-        against local PDF copies, not the outcome of a case.
+        {t(
+          "Ask for an English statutory rule. This search checks the wording against local PDF copies, not the outcome of a case.",
+          "చట్టం గురించి ఆంగ్లంలో అడగండి. స్థానిక PDFతో పాఠం తనిఖీ చేస్తాం. కేసు ఫలితాన్ని అంచనా వేయలేం.",
+        )}
       </p>
       <textarea
         aria-label="Legal question"
@@ -359,7 +379,9 @@ export function Verified() {
           }
         }}
       >
-        {busy ? "Checking PDF…" : "Check source"}
+        {busy
+          ? t("Checking PDF…", "PDF తనిఖీ చేస్తున్నాం…")
+          : t("Check source", "మూలం చూడండి")}
       </button>
       <article aria-live="polite" className="whitespace-pre-wrap leading-7">
         {reply.split("\n").map((s, i) =>
@@ -371,7 +393,7 @@ export function Verified() {
               target="_blank"
               rel="noreferrer"
             >
-              Open official PDF
+              {t("Open official PDF", "అధికారిక PDF తెరవండి")}
             </a>
           ) : (
             <span key={i}>{s + "\n"}</span>

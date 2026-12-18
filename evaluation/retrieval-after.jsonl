@@ -1,0 +1,300 @@
+{"id": 1, "lang": "en", "q": "Someone took my cycle without consent to sell it. Is that theft?", "expected": "BNS-303", "primary": true, "hits": ["BNS-303"], "seconds": 0.257}
+{"id": 1, "lang": "te", "q": "నా సైకిల్ అమ్మడానికి అనుమతి లేకుండా తీసుకెళ్లారు. ఇది దొంగతనమా?", "expected": "BNS-303", "primary": false, "hits": ["BNS-303"], "seconds": 0.178}
+{"id": 1, "lang": "te-Latn", "q": "Naa cycle ammadam kosam permission lekunda teesukellaru. Idi theft aa?", "expected": "BNS-303", "primary": false, "hits": ["BNS-303"], "seconds": 0.178}
+{"id": 2, "lang": "en", "q": "A rider suddenly grabbed my chain and fled. Is this snatching?", "expected": "BNS-304", "primary": false, "hits": ["BNS-304"], "seconds": 0.176}
+{"id": 2, "lang": "te", "q": "బైక్ మీద వచ్చి నా గొలుసు లాక్కుపోయారు. ఇది స్నాచింగా?", "expected": "BNS-304", "primary": true, "hits": ["BNS-304"], "seconds": 0.178}
+{"id": 2, "lang": "te-Latn", "q": "Bandi meeda vachi naa chain laakkellaru. Idi snatching aa?", "expected": "BNS-304", "primary": false, "hits": ["BNS-304"], "seconds": 0.181}
+{"id": 3, "lang": "en", "q": "Someone threatens to expose private photos unless I pay. What is extortion?", "expected": "BNS-308", "primary": false, "hits": ["BNS-308"], "seconds": 0.284}
+{"id": 3, "lang": "te", "q": "డబ్బు ఇవ్వకపోతే ఫోటోలు బయటపెడతారట. బలవంతపు వసూలు అంటే ఏమిటి?", "expected": "BNS-308", "primary": false, "hits": ["BNS-308"], "seconds": 0.182}
+{"id": 3, "lang": "te-Latn", "q": "Dabbu ivvakapothe photos bayata pedataru. Extortion ante enti?", "expected": "BNS-308", "primary": true, "hits": ["BNS-308"], "seconds": 0.176}
+{"id": 4, "lang": "en", "q": "A thief punched me to escape with my wallet. Can theft become robbery?", "expected": "BNS-309", "primary": true, "hits": ["BNS-309", "BNS-303"], "seconds": 0.225}
+{"id": 4, "lang": "te", "q": "పర్సు తీసుకెళ్తూ నన్ను కొట్టాడు. దొంగతనం ఎప్పుడు దోపిడీ అవుతుంది?", "expected": "BNS-309", "primary": false, "hits": ["BNS-303", "BNS-309"], "seconds": 0.22}
+{"id": 4, "lang": "te-Latn", "q": "Purse teesukeltu nannu kottadu. Theft eppudu robbery avutundi?", "expected": "BNS-309", "primary": false, "hits": ["BNS-309", "BNS-303"], "seconds": 0.208}
+{"id": 5, "lang": "en", "q": "Five people jointly robbed my shop. What is dacoity?", "expected": "BNS-310", "primary": false, "hits": ["BNS-310"], "seconds": 0.174}
+{"id": 5, "lang": "te", "q": "ఐదుగురు కలిసి నా షాపు దోచారు. గుంపు దోపిడీ అంటే ఏమిటి?", "expected": "BNS-310", "primary": true, "hits": ["BNS-310", "BNS-309"], "seconds": 0.301}
+{"id": 5, "lang": "te-Latn", "q": "Aiduguru kalisi naa shop dochaaru. Dacoity ante enti?", "expected": "BNS-310", "primary": false, "hits": ["BNS-310"], "seconds": 0.26}
+{"id": 6, "lang": "en", "q": "My agent spent money entrusted for rent on himself. Is that criminal breach of trust?", "expected": "BNS-316", "primary": false, "hits": ["BNS-316"], "seconds": 0.187}
+{"id": 6, "lang": "te", "q": "అద్దె కోసం అప్పగించిన సొమ్ము ఏజెంట్ వాడుకున్నాడు. ఇది నమ్మకద్రోహమా?", "expected": "BNS-316", "primary": false, "hits": ["BNS-316"], "seconds": 0.16}
+{"id": 6, "lang": "te-Latn", "q": "Rent kosam ichina dabbu agent vadadu. Idi criminal breach of trust aa?", "expected": "BNS-316", "primary": true, "hits": ["BNS-316"], "seconds": 0.18}
+{"id": 7, "lang": "en", "q": "A seller took an advance never intending delivery. Is this cheating?", "expected": "BNS-318", "primary": true, "hits": ["BNS-318"], "seconds": 0.165}
+{"id": 7, "lang": "te", "q": "సరుకు ఇచ్చే ఉద్దేశం లేకుండా అడ్వాన్స్ తీసుకున్నాడు. ఇది మోసమా?", "expected": "BNS-318", "primary": false, "hits": ["BNS-318"], "seconds": 0.164}
+{"id": 7, "lang": "te-Latn", "q": "Delivery chese uddesam lekunda advance teesukunnadu. Idi cheating aa?", "expected": "BNS-318", "primary": false, "hits": ["BNS-318"], "seconds": 0.181}
+{"id": 8, "lang": "en", "q": "A scammer pretended to be my bank manager to cheat me. Is this personation?", "expected": "BNS-319", "primary": false, "hits": ["BNS-319"], "seconds": 0.184}
+{"id": 8, "lang": "te", "q": "బ్యాంకు మేనేజరుగా నటించి మోసం చేశారు. ఇది వేషధారణ ద్వారా మోసమా?", "expected": "BNS-319", "primary": true, "hits": ["BNS-319", "BNS-318"], "seconds": 0.311}
+{"id": 8, "lang": "te-Latn", "q": "Bank manager la natinchi mosam chesaru. Idi cheating by personation aa?", "expected": "BNS-319", "primary": false, "hits": ["BNS-319"], "seconds": 0.191}
+{"id": 9, "lang": "en", "q": "A neighbour deliberately smashed my window. What counts as mischief?", "expected": "BNS-324", "primary": false, "hits": ["BNS-324"], "seconds": 0.187}
+{"id": 9, "lang": "te", "q": "పక్కింటివాడు కావాలనే అద్దం పగలగొట్టాడు. ఆస్తి నష్టం నేరమా?", "expected": "BNS-324", "primary": false, "hits": ["BNS-324"], "seconds": 0.155}
+{"id": 9, "lang": "te-Latn", "q": "Neighbour naa kitiki pagalakottadu. Mischief ante enti?", "expected": "BNS-324", "primary": true, "hits": ["BNS-324"], "seconds": 0.188}
+{"id": 10, "lang": "en", "q": "A stranger entered my garden to intimidate me. Is that criminal trespass?", "expected": "BNS-329", "primary": true, "hits": ["BNS-329"], "seconds": 0.204}
+{"id": 10, "lang": "te", "q": "భయపెట్టడానికి నా తోటలోకి వచ్చాడు. ఇది అక్రమ ప్రవేశమా?", "expected": "BNS-329", "primary": false, "hits": ["BNS-329"], "seconds": 0.184}
+{"id": 10, "lang": "te-Latn", "q": "Bhayapettadaniki naa garden loki vachadu. Idi criminal trespass aa?", "expected": "BNS-329", "primary": false, "hits": ["BNS-329"], "seconds": 0.192}
+{"id": 11, "lang": "en", "q": "Someone made a fake certificate to get a job. What is forgery?", "expected": "BNS-336", "primary": false, "hits": ["BNS-336"], "seconds": 0.194}
+{"id": 11, "lang": "te", "q": "ఉద్యోగానికి నకిలీ సర్టిఫికెట్ తయారు చేశాడు. ఫోర్జరీ అంటే ఏమిటి?", "expected": "BNS-336", "primary": true, "hits": ["BNS-336"], "seconds": 0.166}
+{"id": 11, "lang": "te-Latn", "q": "Job kosam fake certificate chesadu. Forgery ante enti?", "expected": "BNS-336", "primary": false, "hits": ["BNS-336"], "seconds": 0.186}
+{"id": 12, "lang": "en", "q": "My neighbour threatened to burn my house to scare me. Is that intimidation?", "expected": "BNS-351", "primary": false, "hits": ["BNS-351"], "seconds": 0.199}
+{"id": 12, "lang": "te", "q": "భయపెట్టడానికి నా ఇల్లు కాల్చేస్తానని బెదిరించాడు. ఇది నేరమా?", "expected": "BNS-351", "primary": false, "hits": ["BNS-351"], "seconds": 0.29}
+{"id": 12, "lang": "te-Latn", "q": "Naa illu kaalchestha ani bedirinchadu. Criminal intimidation aa?", "expected": "BNS-351", "primary": true, "hits": ["BNS-351"], "seconds": 0.189}
+{"id": 13, "lang": "en", "q": "A false accusation was published to harm my reputation. Is this defamation?", "expected": "BNS-356", "primary": true, "hits": ["BNS-356"], "seconds": 0.175}
+{"id": 13, "lang": "te", "q": "నా పేరు చెడగొట్టాలని తప్పుడు వార్త వేశారు. ఇది పరువు నష్టమా?", "expected": "BNS-356", "primary": false, "hits": ["BNS-356"], "seconds": 0.188}
+{"id": 13, "lang": "te-Latn", "q": "Naa peru chedagottadaniki fake news vesaru. Idi defamation aa?", "expected": "BNS-356", "primary": false, "hits": ["BNS-356"], "seconds": 0.27}
+{"id": 14, "lang": "en", "q": "A man keeps following me after I clearly refused contact. Does that count as stalking?", "expected": "BNS-78", "primary": false, "hits": ["BNS-78"], "seconds": 0.2}
+{"id": 14, "lang": "te", "q": "వద్దన్నా ఓ వ్యక్తి పదేపదే నన్ను వెంబడిస్తున్నాడు. ఇది నేరమా?", "expected": "BNS-78", "primary": true, "hits": ["BNS-78"], "seconds": 0.181}
+{"id": 14, "lang": "te-Latn", "q": "Vaddu anna oka manishi nannu vembadistunnadu. Idi stalking aa?", "expected": "BNS-78", "primary": false, "hits": ["BNS-78"], "seconds": 0.197}
+{"id": 15, "lang": "en", "q": "My supervisor demanded sexual favours. Is that sexual harassment?", "expected": "BNS-75", "primary": false, "hits": ["BNS-75"], "seconds": 0.191}
+{"id": 15, "lang": "te", "q": "మా సూపర్వైజర్ లైంగిక కోరిక తీర్చమన్నాడు. ఇది లైంగిక వేధింపా?", "expected": "BNS-75", "primary": false, "hits": ["BNS-75"], "seconds": 0.175}
+{"id": 15, "lang": "te-Latn", "q": "Boss sexual favours adigadu. Idi sexual harassment aa?", "expected": "BNS-75", "primary": true, "hits": ["BNS-75"], "seconds": 0.188}
+{"id": 16, "lang": "en", "q": "A man filmed a woman changing clothes in private. Is this voyeurism?", "expected": "BNS-77", "primary": true, "hits": ["BNS-77"], "seconds": 0.165}
+{"id": 16, "lang": "te", "q": "మహిళ బట్టలు మార్చుకుంటుంటే రహస్యంగా వీడియో తీశాడు. ఇది వాయరిజమా?", "expected": "BNS-77", "primary": false, "hits": ["BNS-77"], "seconds": 0.179}
+{"id": 16, "lang": "te-Latn", "q": "Oka mahila dress marchukunte secret video teesadu. Idi voyeurism aa?", "expected": "BNS-77", "primary": false, "hits": ["BNS-77"], "seconds": 0.176}
+{"id": 17, "lang": "en", "q": "Can a husband be punished for cruelty to his wife?", "expected": "BNS-85", "primary": false, "hits": ["BNS-85"], "seconds": 0.173}
+{"id": 17, "lang": "te", "q": "భార్యను క్రూరత్వానికి గురిచేసిన భర్తకు శిక్ష ఉంటుందా?", "expected": "BNS-85", "primary": true, "hits": ["BNS-85"], "seconds": 0.176}
+{"id": 17, "lang": "te-Latn", "q": "Bharya meeda cruelty chupina husband ki siksha untunda?", "expected": "BNS-85", "primary": false, "hits": ["BNS-85"], "seconds": 0.196}
+{"id": 18, "lang": "en", "q": "Does harassing a wife for an unlawful property demand count as cruelty?", "expected": "BNS-86", "primary": false, "hits": ["BNS-86"], "seconds": 0.185}
+{"id": 18, "lang": "te", "q": "ఆస్తి కోసం భార్యను వేధించడం క్రూరత్వం కిందికి వస్తుందా?", "expected": "BNS-86", "primary": false, "hits": ["BNS-86"], "seconds": 0.171}
+{"id": 18, "lang": "te-Latn", "q": "Aasthi kosam bharyani vedhinchadam cruelty kinda vastunda?", "expected": "BNS-86", "primary": true, "hits": ["BNS-86"], "seconds": 0.267}
+{"id": 19, "lang": "en", "q": "Someone blocked a public path to stop me passing. What is wrongful restraint?", "expected": "BNS-126", "primary": true, "hits": ["BNS-126"], "seconds": 0.197}
+{"id": 19, "lang": "te", "q": "పబ్లిక్ దారిలో నన్ను అడ్డుకున్నారు. అక్రమ అడ్డగింత అంటే ఏమిటి?", "expected": "BNS-126", "primary": false, "hits": ["BNS-126"], "seconds": 0.186}
+{"id": 19, "lang": "te-Latn", "q": "Public road lo nannu aaparu. Wrongful restraint ante enti?", "expected": "BNS-126", "primary": false, "hits": ["BNS-126"], "seconds": 0.209}
+{"id": 20, "lang": "en", "q": "A shopkeeper locked me inside a room. What is wrongful confinement?", "expected": "BNS-127", "primary": false, "hits": ["BNS-127"], "seconds": 0.204}
+{"id": 20, "lang": "te", "q": "షాపులో గదికి తాళం వేసి నన్ను బంధించారు. అక్రమ నిర్బంధం అంటే ఏమిటి?", "expected": "BNS-127", "primary": true, "hits": ["BNS-127"], "seconds": 0.187}
+{"id": 20, "lang": "te-Latn", "q": "Shop lo nannu lock chesaru. Wrongful confinement ante enti?", "expected": "BNS-127", "primary": false, "hits": ["BNS-127"], "seconds": 0.201}
+{"id": 21, "lang": "en", "q": "A driver raced through a crowded public road. Is rash driving an offence?", "expected": "BNS-281", "primary": false, "hits": ["BNS-281"], "seconds": 0.294}
+{"id": 21, "lang": "te", "q": "రద్దీ రోడ్డుపై ప్రమాదకరంగా కారు నడిపాడు. నిర్లక్ష్య డ్రైవింగ్ నేరమా?", "expected": "BNS-281", "primary": false, "hits": ["BNS-281"], "seconds": 0.182}
+{"id": 21, "lang": "te-Latn", "q": "Busy road lo rash driving chesadu. Idi nerama?", "expected": "BNS-281", "primary": true, "hits": ["BNS-281"], "seconds": 0.185}
+{"id": 22, "lang": "en", "q": "Can leaving goods in a public way and blocking pedestrians be an offence?", "expected": "BNS-285", "primary": true, "hits": ["BNS-285"], "seconds": 0.298}
+{"id": 22, "lang": "te", "q": "సరుకులు పెట్టి బహిరంగ దారికి ఆటంకం కలిగిస్తే నేరమా?", "expected": "BNS-285", "primary": false, "hits": ["BNS-285"], "seconds": 0.189}
+{"id": 22, "lang": "te-Latn", "q": "Public way lo goods petti obstruction cheste nerama?", "expected": "BNS-285", "primary": false, "hits": ["BNS-285"], "seconds": 0.278}
+{"id": 23, "lang": "en", "q": "I was offered a phone I know was stolen. Can receiving stolen property be punished?", "expected": "BNS-317", "primary": false, "hits": ["BNS-317"], "seconds": 0.192}
+{"id": 23, "lang": "te", "q": "దొంగిలించిన ఫోన్ అని తెలిసి తీసుకుంటే శిక్ష ఉంటుందా?", "expected": "BNS-317", "primary": true, "hits": ["BNS-317"], "seconds": 0.305}
+{"id": 23, "lang": "te-Latn", "q": "Stolen property ani telisi phone teesukunte siksha untunda?", "expected": "BNS-317", "primary": false, "hits": ["BNS-317"], "seconds": 0.289}
+{"id": 24, "lang": "en", "q": "Someone intentionally poisoned my dog. Does mischief by killing an animal apply?", "expected": "BNS-325", "primary": false, "hits": ["BNS-325"], "seconds": 0.181}
+{"id": 24, "lang": "te", "q": "నా కుక్కకు కావాలని విషం పెట్టారు. జంతువును చంపడం నేరమా?", "expected": "BNS-325", "primary": false, "hits": ["BNS-325"], "seconds": 0.167}
+{"id": 24, "lang": "te-Latn", "q": "Naa dog ki visham pettaru. Mischief by killing animal vartistunda?", "expected": "BNS-325", "primary": true, "hits": ["BNS-325"], "seconds": 0.263}
+{"id": 25, "lang": "en", "q": "A contractor forced labourers to work against their will. Is compulsory labour punishable?", "expected": "BNS-146", "primary": true, "hits": ["BNS-146", "COI-23"], "seconds": 0.301}
+{"id": 25, "lang": "te", "q": "కూలీలతో ఇష్టం లేకుండా బలవంతపు శ్రమ చేయిస్తే శిక్ష ఉంటుందా?", "expected": "BNS-146", "primary": false, "hits": ["BNS-146"], "seconds": 0.26}
+{"id": 25, "lang": "te-Latn", "q": "Contractor compulsory labour cheyiste siksha untunda?", "expected": "BNS-146", "primary": false, "hits": ["BNS-146"], "seconds": 0.166}
+{"id": 26, "lang": "en", "q": "Police refuse my FIR. Can I send it to the Superintendent of Police?", "expected": "BNSS-173", "primary": false, "hits": ["BNSS-173"], "seconds": 0.188}
+{"id": 26, "lang": "te", "q": "ఎఫ్ఐఆర్ తీసుకోకపోతే ఎస్పీకి పంపవచ్చా?", "expected": "BNSS-173", "primary": true, "hits": ["BNSS-173"], "seconds": 0.17}
+{"id": 26, "lang": "te-Latn", "q": "Police FIR teesukokapothe SP ki pampavachha?", "expected": "BNSS-173", "primary": false, "hits": ["BNSS-173"], "seconds": 0.202}
+{"id": 27, "lang": "en", "q": "Can I report a cognizable offence by electronic communication?", "expected": "BNSS-173", "primary": false, "hits": ["BNSS-173", "BNSS-174"], "seconds": 0.217}
+{"id": 27, "lang": "te", "q": "నేరం గురించి ఎలక్ట్రానిక్ పద్ధతిలో ఎఫ్ఐఆర్ సమాచారం ఇవ్వవచ్చా?", "expected": "BNSS-173", "primary": false, "hits": ["BNSS-173"], "seconds": 0.179}
+{"id": 27, "lang": "te-Latn", "q": "FIR information electronic ga ivvacha?", "expected": "BNSS-173", "primary": true, "hits": ["BNSS-173"], "seconds": 0.185}
+{"id": 28, "lang": "en", "q": "Must the informant get a free copy of the recorded FIR?", "expected": "BNSS-173", "primary": true, "hits": ["BNSS-173"], "seconds": 0.195}
+{"id": 28, "lang": "te", "q": "ఎఫ్ఐఆర్ కాపీ నాకు ఉచితంగా ఇవ్వాలా?", "expected": "BNSS-173", "primary": false, "hits": ["BNSS-173"], "seconds": 0.305}
+{"id": 28, "lang": "te-Latn", "q": "FIR copy naaku free ga ivvala?", "expected": "BNSS-173", "primary": false, "hits": ["BNSS-173"], "seconds": 0.321}
+{"id": 29, "lang": "en", "q": "Can police investigate a non-cognizable case without a Magistrate's order?", "expected": "BNSS-174", "primary": false, "hits": ["BNSS-174"], "seconds": 0.295}
+{"id": 29, "lang": "te", "q": "మేజిస్ట్రేట్ ఆదేశం లేకుండా నాన్ కాగ్నిజబుల్ కేసు దర్యాప్తు చేయవచ్చా?", "expected": "BNSS-174", "primary": true, "hits": ["BNSS-174"], "seconds": 0.188}
+{"id": 29, "lang": "te-Latn", "q": "Non cognizable case lo magistrate order lekunda investigation cheyocha?", "expected": "BNSS-174", "primary": false, "hits": ["BNSS-174"], "seconds": 0.203}
+{"id": 30, "lang": "en", "q": "Can police force a woman witness to come to the station?", "expected": "BNSS-179", "primary": false, "hits": ["BNSS-179"], "seconds": 0.171}
+{"id": 30, "lang": "te", "q": "మహిళా సాక్షిని స్టేషన్ రమ్మని బలవంతం చేయవచ్చా?", "expected": "BNSS-179", "primary": false, "hits": ["BNSS-179"], "seconds": 0.183}
+{"id": 30, "lang": "te-Latn", "q": "Mahila sakshini station ki rammani force cheyocha?", "expected": "BNSS-179", "primary": true, "hits": ["BNSS-179"], "seconds": 0.193}
+{"id": 31, "lang": "en", "q": "Can police summon my 68-year-old father as a witness away from home?", "expected": "BNSS-179", "primary": true, "hits": ["BNSS-179"], "seconds": 0.191}
+{"id": 31, "lang": "te", "q": "68 ఏళ్ల సాక్షిని ఇంటి బయటకు విచారణకు పిలవచ్చా?", "expected": "BNSS-179", "primary": false, "hits": ["BNSS-179"], "seconds": 0.173}
+{"id": 31, "lang": "te-Latn", "q": "68 ella sakshini inti nunchi station ki pilavacha?", "expected": "BNSS-179", "primary": false, "hits": ["BNSS-179"], "seconds": 0.164}
+{"id": 32, "lang": "en", "q": "Must I answer police questions that expose me to a criminal charge during examination of witnesses?", "expected": "BNSS-180", "primary": false, "hits": ["BNSS-180"], "seconds": 0.17}
+{"id": 32, "lang": "te", "q": "సాక్షుల విచారణలో నాపై నేరారోపణకు దారితీసే ప్రశ్నకు జవాబివ్వాలా?", "expected": "BNSS-180", "primary": true, "hits": ["BNSS-180", "BNSS-38"], "seconds": 0.233}
+{"id": 32, "lang": "te-Latn", "q": "Police examination of witnesses lo nannu implicate chese questions ki answer ivvala?", "expected": "BNSS-180", "primary": false, "hits": ["BNSS-180"], "seconds": 0.206}
+{"id": 33, "lang": "en", "q": "Should I sign my witness statement recorded by police during investigation?", "expected": "BNSS-181", "primary": false, "hits": ["BNSS-181"], "seconds": 0.205}
+{"id": 33, "lang": "te", "q": "పోలీసులు రాసిన నా వాంగ్మూలంపై సంతకం చేయాలా?", "expected": "BNSS-181", "primary": false, "hits": ["BNSS-181"], "seconds": 0.272}
+{"id": 33, "lang": "te-Latn", "q": "Police statement meeda nenu sign cheyala?", "expected": "BNSS-181", "primary": true, "hits": ["BNSS-181"], "seconds": 0.203}
+{"id": 34, "lang": "en", "q": "After arrest can I have my lawyer throughout questioning?", "expected": "BNSS-38", "primary": true, "hits": ["BNSS-38"], "seconds": 0.19}
+{"id": 34, "lang": "te", "q": "అరెస్ట్ తర్వాత విచారణ అంతా నా లాయర్ ఉండొచ్చా?", "expected": "BNSS-38", "primary": false, "hits": ["BNSS-38"], "seconds": 0.174}
+{"id": 34, "lang": "te-Latn", "q": "Arrest ayyaka lawyer motham vicharana lo undochha?", "expected": "BNSS-38", "primary": false, "hits": ["BNSS-38"], "seconds": 0.183}
+{"id": 35, "lang": "en", "q": "Must the officer tell me the grounds of arrest without warrant?", "expected": "BNSS-47", "primary": false, "hits": ["BNSS-47"], "seconds": 0.195}
+{"id": 35, "lang": "te", "q": "వారెంట్ లేకుండా అరెస్ట్ చేస్తే కారణాలు చెప్పాలా?", "expected": "BNSS-47", "primary": true, "hits": ["BNSS-47"], "seconds": 0.177}
+{"id": 35, "lang": "te-Latn", "q": "Warrant lekunda arrest cheste grounds of arrest cheppala?", "expected": "BNSS-47", "primary": false, "hits": ["BNSS-47"], "seconds": 0.298}
+{"id": 36, "lang": "en", "q": "After arrest must police inform a relative or friend?", "expected": "BNSS-48", "primary": false, "hits": ["BNSS-48"], "seconds": 0.203}
+{"id": 36, "lang": "te", "q": "అరెస్ట్ విషయం నా బంధువులకు లేదా స్నేహితులకు చెప్పాలా?", "expected": "BNSS-48", "primary": false, "hits": ["BNSS-48"], "seconds": 0.188}
+{"id": 36, "lang": "te-Latn", "q": "Arrest ayithe relative or friend ki inform cheyala?", "expected": "BNSS-48", "primary": true, "hits": ["BNSS-48"], "seconds": 0.189}
+{"id": 37, "lang": "en", "q": "Can police detain me for more than twenty four hours without a magistrate's order after warrantless arrest?", "expected": "BNSS-58", "primary": true, "hits": ["BNSS-58"], "seconds": 0.417}
+{"id": 37, "lang": "te", "q": "అరెస్ట్ తర్వాత మేజిస్ట్రేట్ ఆదేశం లేకుండా 24 గంటలు మించి ఉంచవచ్చా?", "expected": "BNSS-58", "primary": false, "hits": ["BNSS-58"], "seconds": 0.229}
+{"id": 37, "lang": "te-Latn", "q": "Arrest tarvata magistrate order lekunda 24 hours kante ekkuva detain cheyocha?", "expected": "BNSS-58", "primary": false, "hits": ["BNSS-58"], "seconds": 0.303}
+{"id": 38, "lang": "en", "q": "Can a woman normally be arrested after sunset?", "expected": "BNSS-43", "primary": false, "hits": ["BNSS-43"], "seconds": 0.197}
+{"id": 38, "lang": "te", "q": "సూర్యాస్తమయం తర్వాత మహిళను అరెస్ట్ చేయవచ్చా?", "expected": "BNSS-43", "primary": true, "hits": ["BNSS-43"], "seconds": 0.196}
+{"id": 38, "lang": "te-Latn", "q": "Sunset tarvata mahila arrest cheyocha?", "expected": "BNSS-43", "primary": false, "hits": ["BNSS-43"], "seconds": 0.253}
+{"id": 39, "lang": "en", "q": "Can officers use unnecessary restraint while arresting me?", "expected": "BNSS-46", "primary": false, "hits": ["BNSS-46"], "seconds": 0.225}
+{"id": 39, "lang": "te", "q": "అరెస్ట్ చేసేటప్పుడు అనవసర బలప్రయోగం చేయవచ్చా?", "expected": "BNSS-46", "primary": false, "hits": ["BNSS-46"], "seconds": 0.185}
+{"id": 39, "lang": "te-Latn", "q": "Arrest chesetappudu unnecessary restraint vadavachha?", "expected": "BNSS-46", "primary": true, "hits": ["BNSS-46"], "seconds": 0.207}
+{"id": 40, "lang": "en", "q": "Who must take care of the health and safety of an arrested person?", "expected": "BNSS-56", "primary": true, "hits": ["BNSS-56"], "seconds": 0.2}
+{"id": 40, "lang": "te", "q": "అరెస్ట్ అయిన వ్యక్తి ఆరోగ్యం భద్రత ఎవరి బాధ్యత?", "expected": "BNSS-56", "primary": false, "hits": ["BNSS-56"], "seconds": 0.187}
+{"id": 40, "lang": "te-Latn", "q": "Arrest aina vaari health and safety evari responsibility?", "expected": "BNSS-56", "primary": false, "hits": ["BNSS-56"], "seconds": 0.198}
+{"id": 41, "lang": "en", "q": "Can I get a copy of the medical examination report after arrest?", "expected": "BNSS-53", "primary": false, "hits": ["BNSS-53"], "seconds": 0.229}
+{"id": 41, "lang": "te", "q": "అరెస్ట్ తర్వాత వైద్య పరీక్ష నివేదిక కాపీ పొందవచ్చా?", "expected": "BNSS-53", "primary": true, "hits": ["BNSS-53"], "seconds": 0.25}
+{"id": 41, "lang": "te-Latn", "q": "Arrest tarvata medical examination report copy naaku istara?", "expected": "BNSS-53", "primary": false, "hits": ["BNSS-53"], "seconds": 0.209}
+{"id": 42, "lang": "en", "q": "Which court can grant anticipatory bail if I fear arrest?", "expected": "BNSS-482", "primary": false, "hits": ["BNSS-482"], "seconds": 0.255}
+{"id": 42, "lang": "te", "q": "అరెస్ట్ భయం ఉంటే ముందస్తు బెయిల్ ఏ కోర్టులో అడగాలి?", "expected": "BNSS-482", "primary": false, "hits": ["BNSS-482"], "seconds": 0.267}
+{"id": 42, "lang": "te-Latn", "q": "Arrest bhayam unte anticipatory bail ekkada adagali?", "expected": "BNSS-482", "primary": true, "hits": ["BNSS-482"], "seconds": 0.197}
+{"id": 43, "lang": "en", "q": "Can I get bail if accused only of a bailable offence?", "expected": "BNSS-478", "primary": true, "hits": ["BNSS-478"], "seconds": 0.205}
+{"id": 43, "lang": "te", "q": "బెయిలబుల్ నేరం అయితే బెయిల్ వస్తుందా?", "expected": "BNSS-478", "primary": false, "hits": ["BNSS-478"], "seconds": 0.185}
+{"id": 43, "lang": "te-Latn", "q": "Bailable offence aithe bail vastunda?", "expected": "BNSS-478", "primary": false, "hits": ["BNSS-478"], "seconds": 0.357}
+{"id": 44, "lang": "en", "q": "Can a wife unable to support herself claim maintenance from a husband who neglects her?", "expected": "BNSS-144", "primary": false, "hits": ["BNSS-144"], "seconds": 0.206}
+{"id": 44, "lang": "te", "q": "పట్టించుకోని భర్త నుంచి పోషణ లేని భార్య భరణం అడగవచ్చా?", "expected": "BNSS-144", "primary": true, "hits": ["BNSS-144"], "seconds": 0.191}
+{"id": 44, "lang": "te-Latn", "q": "Husband pattinchukokapothe wife maintenance adagavachha?", "expected": "BNSS-144", "primary": false, "hits": ["BNSS-144"], "seconds": 0.328}
+{"id": 45, "lang": "en", "q": "Can a dependent father seek maintenance from a son with sufficient means?", "expected": "BNSS-144", "primary": false, "hits": ["BNSS-144"], "seconds": 0.181}
+{"id": 45, "lang": "te", "q": "సంపాదించే కొడుకు నుంచి ఆధారపడిన తండ్రి భరణం కోరవచ్చా?", "expected": "BNSS-144", "primary": false, "hits": ["BNSS-144"], "seconds": 0.204}
+{"id": 45, "lang": "te-Latn", "q": "Dependent father koduku daggara maintenance adagavachha?", "expected": "BNSS-144", "primary": true, "hits": ["BNSS-144"], "seconds": 0.218}
+{"id": 46, "lang": "en", "q": "Can a court issue summons electronically?", "expected": "BNSS-63", "primary": true, "hits": ["BNSS-63"], "seconds": 0.211}
+{"id": 46, "lang": "te", "q": "కోర్టు సమన్లు ఎలక్ట్రానిక్ రూపంలో పంపవచ్చా?", "expected": "BNSS-63", "primary": false, "hits": ["BNSS-63"], "seconds": 0.177}
+{"id": 46, "lang": "te-Latn", "q": "Court summons electronic ga ivvacha?", "expected": "BNSS-63", "primary": false, "hits": ["BNSS-63"], "seconds": 0.21}
+{"id": 47, "lang": "en", "q": "Does an arrest warrant expire automatically before execution?", "expected": "BNSS-72", "primary": false, "hits": ["BNSS-72"], "seconds": 0.195}
+{"id": 47, "lang": "te", "q": "అమలు చేయని అరెస్ట్ వారెంట్ దానంతట అదే రద్దవుతుందా?", "expected": "BNSS-72", "primary": true, "hits": ["BNSS-72"], "seconds": 0.187}
+{"id": 47, "lang": "te-Latn", "q": "Arrest warrant automatic ga expire avutunda?", "expected": "BNSS-72", "primary": false, "hits": ["BNSS-72"], "seconds": 0.194}
+{"id": 48, "lang": "en", "q": "Should a police search and seizure be recorded by audio video means?", "expected": "BNSS-105", "primary": false, "hits": ["BNSS-105"], "seconds": 0.189}
+{"id": 48, "lang": "te", "q": "పోలీసుల సోదా జప్తును వీడియో తీయాలా?", "expected": "BNSS-105", "primary": false, "hits": ["BNSS-105"], "seconds": 0.188}
+{"id": 48, "lang": "te-Latn", "q": "Police search and seizure video record cheyala?", "expected": "BNSS-105", "primary": true, "hits": ["BNSS-105"], "seconds": 0.205}
+{"id": 49, "lang": "en", "q": "Who runs the victim compensation scheme for injured victims?", "expected": "BNSS-396", "primary": true, "hits": ["BNSS-396"], "seconds": 0.182}
+{"id": 49, "lang": "te", "q": "బాధితుల పరిహార పథకం ఎవరు నిర్వహిస్తారు?", "expected": "BNSS-396", "primary": false, "hits": ["BNSS-396"], "seconds": 0.18}
+{"id": 49, "lang": "te-Latn", "q": "Victim compensation scheme evaru nadipistaru?", "expected": "BNSS-396", "primary": false, "hits": ["BNSS-396"], "seconds": 0.295}
+{"id": 50, "lang": "en", "q": "Can hospitals deny immediate free treatment to an acid attack victim?", "expected": "BNSS-397", "primary": false, "hits": ["BNSS-397"], "seconds": 0.219}
+{"id": 50, "lang": "te", "q": "యాసిడ్ దాడి బాధితురాలికి ఆసుపత్రి తక్షణ ఉచిత చికిత్స నిరాకరించవచ్చా?", "expected": "BNSS-397", "primary": true, "hits": ["BNSS-397"], "seconds": 0.194}
+{"id": 50, "lang": "te-Latn", "q": "Acid attack victim ki hospital free treatment ivvala?", "expected": "BNSS-397", "primary": false, "hits": ["BNSS-397"], "seconds": 0.189}
+{"id": 51, "lang": "en", "q": "Can I drive my friend's car in public without a driving licence?", "expected": "MVA-3", "primary": false, "hits": ["MVA-3"], "seconds": 0.201}
+{"id": 51, "lang": "te", "q": "లైసెన్స్ లేకుండా స్నేహితుడి కారు రోడ్డుపై నడపవచ్చా?", "expected": "MVA-3", "primary": false, "hits": ["MVA-3"], "seconds": 0.183}
+{"id": 51, "lang": "te-Latn", "q": "Licence lekunda friend car public road meeda nadapavachha?", "expected": "MVA-3", "primary": true, "hits": ["MVA-3"], "seconds": 0.204}
+{"id": 52, "lang": "en", "q": "Can my 16 year old drive a car on public roads?", "expected": "MVA-4", "primary": true, "hits": ["MVA-4"], "seconds": 0.228}
+{"id": 52, "lang": "te", "q": "16 ఏళ్ల పిల్లవాడు కారు నడపవచ్చా?", "expected": "MVA-4", "primary": false, "hits": ["MVA-4"], "seconds": 0.207}
+{"id": 52, "lang": "te-Latn", "q": "16 years age lo car drive cheyocha?", "expected": "MVA-4", "primary": false, "hits": ["MVA-4"], "seconds": 0.174}
+{"id": 53, "lang": "en", "q": "May an owner allow an unlicensed person to drive his vehicle?", "expected": "MVA-5", "primary": false, "hits": ["MVA-5"], "seconds": 0.18}
+{"id": 53, "lang": "te", "q": "లైసెన్స్ లేని వ్యక్తికి యజమాని వాహనం నడపనివ్వవచ్చా?", "expected": "MVA-5", "primary": true, "hits": ["MVA-5", "MVA-3"], "seconds": 0.349}
+{"id": 53, "lang": "te-Latn", "q": "Owner licence leni vallaki vehicle ivvacha?", "expected": "MVA-5", "primary": false, "hits": ["MVA-5"], "seconds": 0.206}
+{"id": 54, "lang": "en", "q": "Can I use my car without registration?", "expected": "MVA-39", "primary": false, "hits": ["MVA-39"], "seconds": 0.182}
+{"id": 54, "lang": "te", "q": "రిజిస్ట్రేషన్ లేకుండా కారు వాడవచ్చా?", "expected": "MVA-39", "primary": false, "hits": ["MVA-39"], "seconds": 0.195}
+{"id": 54, "lang": "te-Latn", "q": "Registration lekunda car vadavachha?", "expected": "MVA-39", "primary": true, "hits": ["MVA-39"], "seconds": 0.183}
+{"id": 55, "lang": "en", "q": "Is third party insurance required for my private car on public roads?", "expected": "MVA-146", "primary": true, "hits": ["MVA-146"], "seconds": 0.203}
+{"id": 55, "lang": "te", "q": "కారుకు థర్డ్ పార్టీ బీమా తప్పనిసరా?", "expected": "MVA-146", "primary": false, "hits": ["MVA-146"], "seconds": 0.178}
+{"id": 55, "lang": "te-Latn", "q": "Naa car ki third party insurance kavala?", "expected": "MVA-146", "primary": false, "hits": ["MVA-146"], "seconds": 0.286}
+{"id": 56, "lang": "en", "q": "Must an adult pillion rider wear a helmet?", "expected": "MVA-129", "primary": false, "hits": ["MVA-129"], "seconds": 0.208}
+{"id": 56, "lang": "te", "q": "బైక్ వెనుక కూర్చున్న పెద్దవారు హెల్మెట్ పెట్టాలా?", "expected": "MVA-129", "primary": true, "hits": ["MVA-129"], "seconds": 0.196}
+{"id": 56, "lang": "te-Latn", "q": "Bike venaka kurchunte helmet pettala?", "expected": "MVA-129", "primary": false, "hits": ["MVA-129"], "seconds": 0.186}
+{"id": 57, "lang": "en", "q": "Is there a penalty for riding without a helmet?", "expected": "MVA-194D", "primary": false, "hits": ["MVA-194D", "MVA-129"], "seconds": 0.367}
+{"id": 57, "lang": "te", "q": "హెల్మెట్ లేకుండా నడిపితే జరిమానా ఉందా?", "expected": "MVA-194D", "primary": false, "hits": ["MVA-194D", "MVA-129"], "seconds": 0.279}
+{"id": 57, "lang": "te-Latn", "q": "Helmet lekunda bike nadipithe fine untunda?", "expected": "MVA-194D", "primary": true, "hits": ["MVA-194D", "MVA-129"], "seconds": 0.239}
+{"id": 58, "lang": "en", "q": "Can I carry two friends on my motorcycle?", "expected": "MVA-128", "primary": true, "hits": ["MVA-128"], "seconds": 0.401}
+{"id": 58, "lang": "te", "q": "బైక్ మీద ఇద్దరు స్నేహితులను తీసుకెళ్లవచ్చా?", "expected": "MVA-128", "primary": false, "hits": ["MVA-128"], "seconds": 0.212}
+{"id": 58, "lang": "te-Latn", "q": "Motorcycle meeda two pillion passengers teesukellavachha?", "expected": "MVA-128", "primary": false, "hits": ["MVA-128"], "seconds": 0.176}
+{"id": 59, "lang": "en", "q": "Can I be fined for not wearing a safety belt?", "expected": "MVA-194B", "primary": false, "hits": ["MVA-194B"], "seconds": 0.191}
+{"id": 59, "lang": "te", "q": "సీటు బెల్టు పెట్టుకోకపోతే జరిమానా ఉంటుందా?", "expected": "MVA-194B", "primary": true, "hits": ["MVA-194B"], "seconds": 0.175}
+{"id": 59, "lang": "te-Latn", "q": "Seat belt pettakapothe fine untunda?", "expected": "MVA-194B", "primary": false, "hits": ["MVA-194B"], "seconds": 0.183}
+{"id": 60, "lang": "en", "q": "Is driving drunk after a party punishable?", "expected": "MVA-185", "primary": false, "hits": ["MVA-185"], "seconds": 0.192}
+{"id": 60, "lang": "te", "q": "మద్యం తాగి వాహనం నడిపితే శిక్ష ఉంటుందా?", "expected": "MVA-185", "primary": false, "hits": ["MVA-185"], "seconds": 0.178}
+{"id": 60, "lang": "te-Latn", "q": "Party tarvata drunk driving cheste siksha untunda?", "expected": "MVA-185", "primary": true, "hits": ["MVA-185"], "seconds": 0.299}
+{"id": 61, "lang": "en", "q": "Can using a handheld phone while driving count as dangerous driving?", "expected": "MVA-184", "primary": true, "hits": ["MVA-184"], "seconds": 0.283}
+{"id": 61, "lang": "te", "q": "ఫోన్ చేతిలో పట్టుకుని నడపడం ప్రమాదకర డ్రైవింగేనా?", "expected": "MVA-184", "primary": false, "hits": [], "seconds": 0.0}
+{"id": 61, "lang": "te-Latn", "q": "Handheld phone vadithe dangerous driving avutunda?", "expected": "MVA-184", "primary": false, "hits": ["MVA-184"], "seconds": 0.222}
+{"id": 62, "lang": "en", "q": "Can I be punished for driving above the speed limit?", "expected": "MVA-183", "primary": false, "hits": ["MVA-183"], "seconds": 0.194}
+{"id": 62, "lang": "te", "q": "వేగ పరిమితి దాటితే శిక్ష ఉంటుందా?", "expected": "MVA-183", "primary": true, "hits": ["MVA-183"], "seconds": 0.182}
+{"id": 62, "lang": "te-Latn", "q": "Speed limit datithe penalty untunda?", "expected": "MVA-183", "primary": false, "hits": ["MVA-183"], "seconds": 0.185}
+{"id": 63, "lang": "en", "q": "Is failing to give way to an ambulance punishable?", "expected": "MVA-194E", "primary": false, "hits": ["MVA-194E"], "seconds": 0.195}
+{"id": 63, "lang": "te", "q": "అంబులెన్సుకు దారి ఇవ్వకపోతే శిక్ష ఉందా?", "expected": "MVA-194E", "primary": false, "hits": ["MVA-194E"], "seconds": 0.194}
+{"id": 63, "lang": "te-Latn", "q": "Ambulance ki daari ivvakapothe fine untunda?", "expected": "MVA-194E", "primary": true, "hits": ["MVA-194E"], "seconds": 0.197}
+{"id": 64, "lang": "en", "q": "Can I apply for release of my seized vehicle?", "expected": "MVA-207", "primary": true, "hits": ["MVA-207"], "seconds": 0.192}
+{"id": 64, "lang": "te", "q": "జప్తు చేసిన వాహనం విడుదలకు దరఖాస్తు చేయవచ్చా?", "expected": "MVA-207", "primary": false, "hits": ["MVA-207"], "seconds": 0.199}
+{"id": 64, "lang": "te-Latn", "q": "Seized vehicle release kosam apply cheyocha?", "expected": "MVA-207", "primary": false, "hits": ["MVA-207"], "seconds": 0.209}
+{"id": 65, "lang": "en", "q": "What is a driver's duty to an injured person after an accident?", "expected": "MVA-134", "primary": false, "hits": ["MVA-134"], "seconds": 0.299}
+{"id": 65, "lang": "te", "q": "ప్రమాదం తర్వాత గాయపడ్డ వ్యక్తి పట్ల డ్రైవర్ బాధ్యత ఏమిటి?", "expected": "MVA-134", "primary": true, "hits": ["MVA-134"], "seconds": 0.184}
+{"id": 65, "lang": "te-Latn", "q": "Accident lo injured person ki driver duty enti?", "expected": "MVA-134", "primary": false, "hits": ["MVA-134"], "seconds": 0.211}
+{"id": 66, "lang": "en", "q": "Can a Good Samaritan be liable for negligence while giving emergency aid after a crash?", "expected": "MVA-134A", "primary": false, "hits": ["MVA-134A"], "seconds": 0.196}
+{"id": 66, "lang": "te", "q": "రోడ్డు ప్రమాదంలో సహాయం చేసిన గుడ్ సమారిటన్ పై నిర్లక్ష్య బాధ్యత ఉంటుందా?", "expected": "MVA-134A", "primary": false, "hits": ["MVA-134A"], "seconds": 0.187}
+{"id": 66, "lang": "te-Latn", "q": "Accident lo help chesina Good Samaritan ki liability untunda?", "expected": "MVA-134A", "primary": true, "hits": ["MVA-134A"], "seconds": 0.178}
+{"id": 67, "lang": "en", "q": "Can I leave a parked truck in a dangerous position on the road?", "expected": "MVA-122", "primary": true, "hits": ["MVA-122"], "seconds": 0.19}
+{"id": 67, "lang": "te", "q": "లారీని ప్రమాదకరంగా రోడ్డు మీద నిలిపి వదిలేయవచ్చా?", "expected": "MVA-122", "primary": false, "hits": ["MVA-122"], "seconds": 0.228}
+{"id": 67, "lang": "te-Latn", "q": "Road meeda truck dangerous position lo vadileyavachha?", "expected": "MVA-122", "primary": false, "hits": ["MVA-122"], "seconds": 0.201}
+{"id": 68, "lang": "en", "q": "Must I produce my driving licence when uniformed police demand it?", "expected": "MVA-130", "primary": false, "hits": ["MVA-130", "MVA-3"], "seconds": 0.271}
+{"id": 68, "lang": "te", "q": "యూనిఫాంలో ఉన్న పోలీసులు అడిగితే లైసెన్స్ చూపాలా?", "expected": "MVA-130", "primary": true, "hits": ["MVA-130"], "seconds": 0.207}
+{"id": 68, "lang": "te-Latn", "q": "Uniform police adigithe driving licence produce cheyala?", "expected": "MVA-130", "primary": false, "hits": ["MVA-130", "MVA-3"], "seconds": 0.3}
+{"id": 69, "lang": "en", "q": "Do I need a permit to use a transport vehicle in public?", "expected": "MVA-66", "primary": false, "hits": ["MVA-66"], "seconds": 0.255}
+{"id": 69, "lang": "te", "q": "రవాణా వాహనానికి పర్మిట్ కావాలా?", "expected": "MVA-66", "primary": false, "hits": ["MVA-66"], "seconds": 0.194}
+{"id": 69, "lang": "te-Latn", "q": "Transport vehicle ki permit kavala?", "expected": "MVA-66", "primary": true, "hits": ["MVA-66"], "seconds": 0.2}
+{"id": 70, "lang": "en", "q": "Can I alter my car so it differs from registration particulars?", "expected": "MVA-52", "primary": true, "hits": ["MVA-52"], "seconds": 0.193}
+{"id": 70, "lang": "te", "q": "రిజిస్ట్రేషన్ వివరాలకు భిన్నంగా కారులో మార్పులు చేయవచ్చా?", "expected": "MVA-52", "primary": false, "hits": ["MVA-52"], "seconds": 0.313}
+{"id": 70, "lang": "te-Latn", "q": "Registration ki different ga vehicle alteration cheyocha?", "expected": "MVA-52", "primary": false, "hits": ["MVA-52"], "seconds": 0.226}
+{"id": 71, "lang": "en", "q": "Can I file my consumer complaint online?", "expected": "CPA-35", "primary": false, "hits": ["CPA-35"], "seconds": 0.177}
+{"id": 71, "lang": "te", "q": "వినియోగదారు ఫిర్యాదు ఆన్లైన్లో దాఖలు చేయవచ్చా?", "expected": "CPA-35", "primary": true, "hits": ["CPA-35"], "seconds": 0.151}
+{"id": 71, "lang": "te-Latn", "q": "Consumer complaint online file cheyocha?", "expected": "CPA-35", "primary": false, "hits": ["CPA-35"], "seconds": 0.181}
+{"id": 72, "lang": "en", "q": "Can the consumer commission order a refund for a defective fridge?", "expected": "CPA-39", "primary": false, "hits": ["CPA-39"], "seconds": 0.239}
+{"id": 72, "lang": "te", "q": "పాడైన ఫ్రిజ్ కోసం వినియోగదారు కమిషన్ రిఫండ్ ఇప్పించగలదా?", "expected": "CPA-39", "primary": false, "hits": ["CPA-39"], "seconds": 0.323}
+{"id": 72, "lang": "te-Latn", "q": "Defective fridge ki consumer commission refund ippinchagalada?", "expected": "CPA-39", "primary": true, "hits": ["CPA-39"], "seconds": 0.378}
+{"id": 73, "lang": "en", "q": "What is the limitation period for a consumer complaint?", "expected": "CPA-69", "primary": true, "hits": ["CPA-69"], "seconds": 0.371}
+{"id": 73, "lang": "te", "q": "వినియోగదారు ఫిర్యాదుకు కాలపరిమితి ఎంత?", "expected": "CPA-69", "primary": false, "hits": ["CPA-69"], "seconds": 0.301}
+{"id": 73, "lang": "te-Latn", "q": "Consumer complaint limitation period entha?", "expected": "CPA-69", "primary": false, "hits": ["CPA-69"], "seconds": 0.282}
+{"id": 74, "lang": "en", "q": "Can a late consumer complaint be admitted for sufficient cause?", "expected": "CPA-69", "primary": false, "hits": ["CPA-69"], "seconds": 0.291}
+{"id": 74, "lang": "te", "q": "సరైన కారణం ఉంటే ఆలస్యమైన వినియోగదారు ఫిర్యాదు స్వీకరిస్తారా?", "expected": "CPA-69", "primary": true, "hits": ["CPA-69"], "seconds": 0.268}
+{"id": 74, "lang": "te-Latn", "q": "Sufficient cause unte consumer complaint deadline tarvata accept chestara?", "expected": "CPA-69", "primary": false, "hits": ["CPA-69"], "seconds": 0.402}
+{"id": 75, "lang": "en", "q": "Can I bring a consumer case in the district where I live?", "expected": "CPA-34", "primary": false, "hits": ["CPA-34"], "seconds": 0.379}
+{"id": 75, "lang": "te", "q": "నేను నివసించే జిల్లా వినియోగదారు కమిషన్ కు పరిధి ఉందా?", "expected": "CPA-34", "primary": false, "hits": ["CPA-34"], "seconds": 0.25}
+{"id": 75, "lang": "te-Latn", "q": "Nenu unde district consumer commission ki jurisdiction unda?", "expected": "CPA-34", "primary": true, "hits": ["CPA-34"], "seconds": 0.335}
+{"id": 76, "lang": "en", "q": "Can I appeal a District Consumer Commission order to the State Commission?", "expected": "CPA-41", "primary": true, "hits": ["CPA-41"], "seconds": 0.407}
+{"id": 76, "lang": "te", "q": "జిల్లా వినియోగదారు కమిషన్ ఉత్తర్వుపై రాష్ట్ర కమిషనుకు అప్పీల్ చేయవచ్చా?", "expected": "CPA-41", "primary": false, "hits": ["CPA-41"], "seconds": 0.317}
+{"id": 76, "lang": "te-Latn", "q": "District consumer commission order meeda state commission ki appeal cheyocha?", "expected": "CPA-41", "primary": false, "hits": ["CPA-41"], "seconds": 0.342}
+{"id": 77, "lang": "en", "q": "Can the district consumer commission review an obvious error in its order?", "expected": "CPA-40", "primary": false, "hits": ["CPA-40"], "seconds": 0.285}
+{"id": 77, "lang": "te", "q": "జిల్లా వినియోగదారు కమిషన్ తన ఉత్తర్వులో స్పష్టమైన తప్పును సమీక్షించవచ్చా?", "expected": "CPA-40", "primary": true, "hits": ["CPA-40"], "seconds": 0.289}
+{"id": 77, "lang": "te-Latn", "q": "District consumer commission order lo error review cheyocha?", "expected": "CPA-40", "primary": false, "hits": ["CPA-40"], "seconds": 0.269}
+{"id": 78, "lang": "en", "q": "Can a product manufacturer be liable for a manufacturing defect that injured me?", "expected": "CPA-84", "primary": false, "hits": ["CPA-84"], "seconds": 0.221}
+{"id": 78, "lang": "te", "q": "తయారీ లోపంతో గాయపడితే ఉత్పత్తి తయారీదారుకు బాధ్యత ఉందా?", "expected": "CPA-84", "primary": false, "hits": ["CPA-84"], "seconds": 0.382}
+{"id": 78, "lang": "te-Latn", "q": "Manufacturing defect valla injury aithe product manufacturer liability untunda?", "expected": "CPA-84", "primary": true, "hits": ["CPA-84"], "seconds": 0.256}
+{"id": 79, "lang": "en", "q": "When is a product service provider liable for deficient service?", "expected": "CPA-85", "primary": true, "hits": ["CPA-85"], "seconds": 0.442}
+{"id": 79, "lang": "te", "q": "ఉత్పత్తి సేవలో లోపానికి సేవాదారు బాధ్యత ఎప్పుడు ఉంటుంది?", "expected": "CPA-85", "primary": false, "hits": ["CPA-85"], "seconds": 0.421}
+{"id": 79, "lang": "te-Latn", "q": "Product service provider deficient service ki liability eppudu untundi?", "expected": "CPA-85", "primary": false, "hits": ["CPA-85"], "seconds": 0.42}
+{"id": 80, "lang": "en", "q": "Can a non-manufacturer product seller be liable for modifying a product that causes harm?", "expected": "CPA-86", "primary": false, "hits": ["CPA-86"], "seconds": 0.494}
+{"id": 80, "lang": "te", "q": "వస్తువును మార్చి నష్టం కలిగించిన అమ్మకందారుకు బాధ్యత ఉందా?", "expected": "CPA-86", "primary": true, "hits": ["CPA-86"], "seconds": 0.586}
+{"id": 80, "lang": "te-Latn", "q": "Product seller modify cheste harm ki liability untunda?", "expected": "CPA-86", "primary": false, "hits": ["CPA-86"], "seconds": 0.433}
+{"id": 81, "lang": "en", "q": "Can the Central Consumer Authority order a misleading advertisement to stop?", "expected": "CPA-21", "primary": false, "hits": ["CPA-21"], "seconds": 0.331}
+{"id": 81, "lang": "te", "q": "తప్పుదారి పట్టించే ప్రకటనను ఆపమని వినియోగదారు ప్రాధికార సంస్థ చెప్పవచ్చా?", "expected": "CPA-21", "primary": false, "hits": ["CPA-21"], "seconds": 0.335}
+{"id": 81, "lang": "te-Latn", "q": "Misleading advertisement stop cheyamani consumer authority order ivvacha?", "expected": "CPA-21", "primary": true, "hits": ["CPA-21"], "seconds": 0.388}
+{"id": 82, "lang": "en", "q": "Can the consumer authority order a recall of unsafe goods?", "expected": "CPA-20", "primary": true, "hits": ["CPA-20"], "seconds": 0.366}
+{"id": 82, "lang": "te", "q": "ప్రమాదకర వస్తువులను వెనక్కి రప్పించమని వినియోగదారు సంస్థ ఆదేశించవచ్చా?", "expected": "CPA-20", "primary": false, "hits": ["CPA-20"], "seconds": 0.365}
+{"id": 82, "lang": "te-Latn", "q": "Unsafe goods recall cheyamani consumer authority cheppavacha?", "expected": "CPA-20", "primary": false, "hits": ["CPA-20"], "seconds": 0.357}
+{"id": 83, "lang": "en", "q": "Can my consumer dispute be referred for mediation if both sides agree?", "expected": "CPA-37", "primary": false, "hits": ["CPA-37"], "seconds": 0.339}
+{"id": 83, "lang": "te", "q": "ఇద్దరం ఒప్పుకుంటే వినియోగదారు వివాదం మధ్యవర్తిత్వానికి పంపవచ్చా?", "expected": "CPA-37", "primary": true, "hits": ["CPA-37"], "seconds": 0.326}
+{"id": 83, "lang": "te-Latn", "q": "Iddaram agree aithe consumer dispute mediation ki pampavachha?", "expected": "CPA-37", "primary": false, "hits": ["CPA-37"], "seconds": 0.311}
+{"id": 84, "lang": "en", "q": "Am I a consumer when buying goods for resale?", "expected": "CPA-2", "primary": false, "hits": ["CPA-2"], "seconds": 0.274}
+{"id": 84, "lang": "te", "q": "మళ్ళీ అమ్మడానికి కొంటే నేను వినియోగదారునా?", "expected": "CPA-2", "primary": false, "hits": ["CPA-2"], "seconds": 0.268}
+{"id": 84, "lang": "te-Latn", "q": "Resale kosam konte nenu consumer aa?", "expected": "CPA-2", "primary": true, "hits": ["CPA-2"], "seconds": 0.243}
+{"id": 85, "lang": "en", "q": "Can the consumer commission obtain a laboratory test for goods after admission?", "expected": "CPA-38", "primary": true, "hits": ["CPA-38"], "seconds": 0.269}
+{"id": 85, "lang": "te", "q": "వినియోగదారు కమిషన్ వస్తువును ప్రయోగశాల పరీక్షకు పంపవచ్చా?", "expected": "CPA-38", "primary": false, "hits": ["CPA-38"], "seconds": 0.244}
+{"id": 85, "lang": "te-Latn", "q": "Consumer commission goods laboratory test ki pampavachha?", "expected": "CPA-38", "primary": false, "hits": ["CPA-38"], "seconds": 0.28}
+{"id": 86, "lang": "en", "q": "Can a woman qualify for free legal aid regardless of income?", "expected": "LSA-12", "primary": false, "hits": ["LSA-12", "LSA-13"], "seconds": 0.405}
+{"id": 86, "lang": "te", "q": "ఆదాయంతో సంబంధం లేకుండా మహిళకు ఉచిత న్యాయ సహాయం లభిస్తుందా?", "expected": "LSA-12", "primary": true, "hits": ["LSA-12", "LSA-13"], "seconds": 0.351}
+{"id": 86, "lang": "te-Latn", "q": "Income tho sambandham lekunda mahila ki free legal aid vastunda?", "expected": "LSA-12", "primary": false, "hits": ["LSA-12", "LSA-13"], "seconds": 0.345}
+{"id": 87, "lang": "en", "q": "Is an industrial workman eligible for legal aid?", "expected": "LSA-12", "primary": false, "hits": ["LSA-12", "LSA-13"], "seconds": 0.317}
+{"id": 87, "lang": "te", "q": "పారిశ్రామిక కార్మికుడికి న్యాయ సహాయం లభిస్తుందా?", "expected": "LSA-12", "primary": false, "hits": ["LSA-12", "LSA-13"], "seconds": 0.342}
+{"id": 87, "lang": "te-Latn", "q": "Industrial workman ki legal aid vastunda?", "expected": "LSA-12", "primary": true, "hits": ["LSA-12", "LSA-13"], "seconds": 0.328}
+{"id": 88, "lang": "en", "q": "Is there a prima facie case requirement for free legal aid?", "expected": "LSA-13", "primary": true, "hits": ["LSA-13"], "seconds": 0.325}
+{"id": 88, "lang": "te", "q": "ఉచిత న్యాయ సహాయం పొందడానికి ప్రాథమికంగా కేసు బలం అవసరమా?", "expected": "LSA-13", "primary": false, "hits": ["LSA-13"], "seconds": 0.263}
+{"id": 88, "lang": "te-Latn", "q": "Free legal aid kosam prima facie case undala?", "expected": "LSA-13", "primary": false, "hits": ["LSA-13"], "seconds": 0.313}
+{"id": 89, "lang": "en", "q": "Can I appeal a Lok Adalat award?", "expected": "LSA-21", "primary": false, "hits": ["LSA-21"], "seconds": 0.35}
+{"id": 89, "lang": "te", "q": "లోక్ అదాలత్ అవార్డుపై అప్పీల్ చేయవచ్చా?", "expected": "LSA-21", "primary": true, "hits": ["LSA-21"], "seconds": 0.273}
+{"id": 89, "lang": "te-Latn", "q": "Lok Adalat award meeda appeal cheyocha?", "expected": "LSA-21", "primary": false, "hits": ["LSA-21"], "seconds": 0.281}
+{"id": 90, "lang": "en", "q": "Can Lok Adalat settle a non-compoundable offence?", "expected": "LSA-19", "primary": false, "hits": ["LSA-19"], "seconds": 0.356}
+{"id": 90, "lang": "te", "q": "రాజీ కుదరని నేరాన్ని లోక్ అదాలత్ పరిష్కరించవచ్చా?", "expected": "LSA-19", "primary": false, "hits": ["LSA-19"], "seconds": 0.299}
+{"id": 90, "lang": "te-Latn", "q": "Non compoundable offence Lok Adalat lo settle cheyocha?", "expected": "LSA-19", "primary": true, "hits": ["LSA-19"], "seconds": 0.272}
+{"id": 91, "lang": "en", "q": "Does my eight year old have a right to free education?", "expected": "COI-21A", "primary": true, "hits": ["COI-21A"], "seconds": 0.234}
+{"id": 91, "lang": "te", "q": "ఎనిమిదేళ్ల పాపకు ఉచిత విద్య హక్కు ఉందా?", "expected": "COI-21A", "primary": false, "hits": ["COI-21A"], "seconds": 0.228}
+{"id": 91, "lang": "te-Latn", "q": "8 ella papa ki free education hakku unda?", "expected": "COI-21A", "primary": false, "hits": ["COI-21A"], "seconds": 0.232}
+{"id": 92, "lang": "en", "q": "Can a village enforce untouchability?", "expected": "COI-17", "primary": false, "hits": ["COI-17"], "seconds": 0.282}
+{"id": 92, "lang": "te", "q": "గ్రామంలో అంటరానితనం పాటించవచ్చా?", "expected": "COI-17", "primary": true, "hits": ["COI-17"], "seconds": 0.328}
+{"id": 92, "lang": "te-Latn", "q": "Village lo antaranitanam patinchavachha?", "expected": "COI-17", "primary": false, "hits": ["COI-17"], "seconds": 0.32}
+{"id": 93, "lang": "en", "q": "Do foreigners also have equality before law in India?", "expected": "COI-14", "primary": false, "hits": ["COI-14"], "seconds": 0.274}
+{"id": 93, "lang": "te", "q": "విదేశీయులకు కూడా చట్టం ముందు సమానత్వం ఉందా?", "expected": "COI-14", "primary": false, "hits": ["COI-14"], "seconds": 0.25}
+{"id": 93, "lang": "te-Latn", "q": "Foreigners ki kuda law mundu samanatvam unda?", "expected": "COI-14", "primary": true, "hits": ["COI-14"], "seconds": 0.283}
+{"id": 94, "lang": "en", "q": "Can a government job be denied solely because of caste?", "expected": "COI-16", "primary": true, "hits": ["COI-16"], "seconds": 0.26}
+{"id": 94, "lang": "te", "q": "కులం కారణంగా ప్రభుత్వ ఉద్యోగం నిరాకరించవచ్చా?", "expected": "COI-16", "primary": false, "hits": ["COI-16"], "seconds": 0.264}
+{"id": 94, "lang": "te-Latn", "q": "Caste valla government job deny cheyocha?", "expected": "COI-16", "primary": false, "hits": ["COI-16"], "seconds": 0.257}
+{"id": 95, "lang": "en", "q": "Can a shop refuse me entry only because of my religion?", "expected": "COI-15", "primary": false, "hits": ["COI-15"], "seconds": 0.501}
+{"id": 95, "lang": "te", "q": "మతం కారణంగా షాపులోకి అనుమతి నిరాకరించవచ్చా?", "expected": "COI-15", "primary": true, "hits": ["COI-15"], "seconds": 0.251}
+{"id": 95, "lang": "te-Latn", "q": "Religion valla shop entry deny cheyocha?", "expected": "COI-15", "primary": false, "hits": ["COI-15"], "seconds": 0.279}
+{"id": 96, "lang": "en", "q": "Can a 12 year old work in a factory?", "expected": "COI-24", "primary": false, "hits": ["COI-24"], "seconds": 0.28}
+{"id": 96, "lang": "te", "q": "12 ఏళ్ల పిల్లవాడు ఫ్యాక్టరీలో పని చేయవచ్చా?", "expected": "COI-24", "primary": false, "hits": ["COI-24"], "seconds": 0.269}
+{"id": 96, "lang": "te-Latn", "q": "12 ella child factory lo pani cheyocha?", "expected": "COI-24", "primary": true, "hits": ["COI-24"], "seconds": 0.264}
+{"id": 97, "lang": "en", "q": "Does the Constitution prohibit forced labour?", "expected": "COI-23", "primary": true, "hits": ["COI-23"], "seconds": 0.286}
+{"id": 97, "lang": "te", "q": "రాజ్యాంగం వెట్టి చాకిరీని నిషేధిస్తుందా?", "expected": "COI-23", "primary": false, "hits": ["COI-23"], "seconds": 0.275}
+{"id": 97, "lang": "te-Latn", "q": "Rajyangam forced labour ni nishedhistunda?", "expected": "COI-23", "primary": false, "hits": ["COI-23"], "seconds": 0.288}
+{"id": 98, "lang": "en", "q": "Can the government take my property without authority of law?", "expected": "COI-300A", "primary": false, "hits": ["COI-300A"], "seconds": 0.27}
+{"id": 98, "lang": "te", "q": "చట్టం లేకుండా ప్రభుత్వం నా ఆస్తిని తీసుకోవచ్చా?", "expected": "COI-300A", "primary": true, "hits": ["COI-300A"], "seconds": 0.288}
+{"id": 98, "lang": "te-Latn", "q": "Government authority of law lekunda naa property teesukovacha?", "expected": "COI-300A", "primary": false, "hits": ["COI-300A"], "seconds": 0.288}
+{"id": 99, "lang": "en", "q": "Can I be prosecuted and punished twice for the same offence?", "expected": "COI-20", "primary": false, "hits": ["COI-20"], "seconds": 0.244}
+{"id": 99, "lang": "te", "q": "ఒకే నేరానికి రెండుసార్లు విచారించి శిక్షించవచ్చా?", "expected": "COI-20", "primary": false, "hits": ["COI-20"], "seconds": 0.309}
+{"id": 99, "lang": "te-Latn", "q": "Oke offence ki twice prosecute chesi punish cheyocha?", "expected": "COI-20", "primary": true, "hits": ["COI-20"], "seconds": 0.298}
+{"id": 100, "lang": "en", "q": "Can I freely practise my religion subject to public order?", "expected": "COI-25", "primary": true, "hits": ["COI-25"], "seconds": 0.256}
+{"id": 100, "lang": "te", "q": "ప్రజా శాంతికి లోబడి నా మతాన్ని ఆచరించవచ్చా?", "expected": "COI-25", "primary": false, "hits": ["COI-25"], "seconds": 0.26}
+{"id": 100, "lang": "te-Latn", "q": "Public order ki lobadi naa religion practice cheyocha?", "expected": "COI-25", "primary": false, "hits": ["COI-25"], "seconds": 0.317}

@@ -1,0 +1,40 @@
+﻿BNS-303|Someone took my cycle without consent to sell it. Is that theft?|dishonestly;movable property;consent;moves
+BNS-304|A rider suddenly grabbed my chain and fled. Is this snatching?|theft;suddenly;forcibly
+BNS-308|Someone threatens to expose private photos unless I pay. What is extortion?|fear;dishonestly;deliver
+BNS-309|A thief punched me to escape with my wallet. Can theft become robbery?|theft;hurt;carrying away
+BNS-310|Five people jointly robbed my shop. What is dacoity?|five;conjointly;robbery
+BNS-316|My agent spent money entrusted for rent on himself. Is that criminal breach of trust?|entrusted;dishonestly
+BNS-318|A seller took an advance never intending delivery. Is this cheating?|deceiv;dishonestly;deliver
+BNS-319|A scammer pretended to be my bank manager to cheat me. Is this personation?|pretending;another person
+BNS-324|A neighbour deliberately smashed my window. What counts as mischief?|wrongful loss;destruction
+BNS-329|A stranger entered my garden to intimidate me. Is that criminal trespass?|property;intimidate;intent
+BNS-336|Someone made a fake certificate to get a job. What is forgery?|false document;fraud
+BNS-351|My neighbour threatened to burn my house to scare me. Is that intimidation?|threatens;alarm
+BNS-356|A false accusation was published to harm my reputation. Is this defamation?|imputation;reputation
+BNS-78|A man keeps following me after I clearly refused contact. Does that count as stalking?|follows;disinterest
+BNS-75|My supervisor demanded sexual favours. Is that sexual harassment?|demand;sexual favours
+BNS-77|A man filmed a woman changing clothes in private. Is this voyeurism?|private act;privacy
+BNS-85|Can a husband be punished for cruelty to his wife?|husband;cruelty;imprisonment
+BNS-86|Does harassing a wife for an unlawful property demand count as cruelty?|harassment;unlawful demand
+BNS-126|Someone blocked a public path to stop me passing. What is wrongful restraint?|obstruct;right to proceed
+BNS-127|A shopkeeper locked me inside a room. What is wrongful confinement?|wrongfully;circumscribing
+BNS-281|A driver raced through a crowded public road. Is rash driving an offence?|public way;rash;endanger
+BNS-285|Can leaving goods in a public way and blocking pedestrians be an offence?|public way;obstruction
+BNS-317|I was offered a phone I know was stolen. Can receiving stolen property be punished?|dishonestly;stolen property;knowing
+BNS-325|Someone intentionally poisoned my dog. Does mischief by killing an animal apply?|mischief;poisoning;animal
+BNS-146|A contractor forced labourers to work against their will. Is compulsory labour punishable?|compels;labour;will
+BNSS-173|Police refuse my FIR. Can I send it to the Superintendent of Police?|refusal;by post;superintendent of police
+BNSS-173|Can I report a cognizable offence by electronic communication?|electronic communication;three days;signed
+BNSS-173|Must the informant get a free copy of the recorded FIR?|free of cost;informant
+BNSS-174|Can police investigate a non-cognizable case without a Magistrate's order?|no police officer;order;magistrate
+BNSS-179|Can police force a woman witness to come to the station?|woman;resides;willing
+BNSS-179|Can police summon my 68-year-old father as a witness away from home?|sixty;resides;willing
+BNSS-180|Must I answer police questions that expose me to a criminal charge during examination of witnesses?|criminal charge;except
+BNSS-181|Should I sign my witness statement recorded by police during investigation?|signed;investigation
+BNSS-38|After arrest can I have my lawyer throughout questioning?|advocate;not throughout
+BNSS-47|Must the officer tell me the grounds of arrest without warrant?|without warrant;grounds
+BNSS-48|After arrest must police inform a relative or friend?|friend;arrest
+BNSS-58|Can police detain me for more than twenty four hours without a magistrate's order after warrantless arrest?|twenty-four;magistrate;journey
+BNSS-43|Can a woman normally be arrested after sunset?|sunset;exceptional;permission
+BNSS-46|Can officers use unnecessary restraint while arresting me?|restraint;escape
+BNSS-56|Who must take care of the health and safety of an arrested person?|health;safety;custody

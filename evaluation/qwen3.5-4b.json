@@ -1,0 +1,92 @@
+[
+  {
+    "source": "COI-21A",
+    "language": "en",
+    "question": "Under Article 21A, which children must get free and compulsory education?",
+    "stop": "stop",
+    "tokens": 29,
+    "load_s": 8.92,
+    "seconds": 15.36,
+    "answer": "All children aged six to fourteen years must receive free and compulsory education. The State provides this education in a manner determined by its own laws."
+  },
+  {
+    "source": "COI-21A",
+    "language": "te",
+    "question": "ఆర్టికల్ 21ఏ ప్రకారం ఏ వయసు పిల్లలకు ఉచిత నిర్బంధ విద్య అందాలి?",
+    "stop": "stop",
+    "tokens": 99,
+    "load_s": 0.02,
+    "seconds": 15.81,
+    "answer": "ఆర్టికల్ 21ఏ ప్రకారం ఆరు నుండి పదేళ్ల వయసులోని పిల్లలకు ఉచిత మరియు నిర్బంధ విద్య అందించాలని రాష్ట్రానికి బాధ్యత ఉంది. ఈ నిబంధనను రాష్ట్రం తన చట్టాల ద్వారా నిర్ణయించుకోవచ్చు."
+  },
+  {
+    "source": "COI-21A",
+    "language": "te-Latn",
+    "question": "Article 21A prakaram e vayasu pillalaki uchita vidya ivvali?",
+    "stop": "stop",
+    "tokens": 35,
+    "load_s": 0.01,
+    "seconds": 8.84,
+    "answer": "Naa prashnaku samadhanam:\nState free and compulsory education provide chesukovachu.\nSix to fourteen years age children for this right."
+  },
+  {
+    "source": "BNSS-38",
+    "language": "en",
+    "question": "Can I meet a lawyer throughout police interrogation after arrest?",
+    "stop": "stop",
+    "tokens": 26,
+    "load_s": 0.01,
+    "seconds": 6.09,
+    "answer": "No, you cannot meet your lawyer throughout the entire interrogation. You are only allowed to meet them during parts of the interrogation."
+  },
+  {
+    "source": "BNSS-38",
+    "language": "te",
+    "question": "నన్ను అరెస్ట్ చేశారు. పోలీసుల విచారణ మొత్తం నా లాయర్ నాతో ఉండొచ్చా?",
+    "stop": "stop",
+    "tokens": 68,
+    "load_s": 0.01,
+    "seconds": 13.12,
+    "answer": "పోలీసు విచారణ సమయంలో మీరు ఎంచుకున్న వకీలను కలుసుకోవడానికి హక్కు ఉంది. కానీ అది పూర్తి విచారణ సమయం తప్పనిసరిగా ఉండాలి కాదు."
+  },
+  {
+    "source": "BNSS-38",
+    "language": "te-Latn",
+    "question": "Nannu arrest chesaru. Police vicharana mottam naa lawyer naatho undochha?",
+    "stop": "stop",
+    "tokens": 39,
+    "load_s": 0.01,
+    "seconds": 9.16,
+    "answer": "Police vicharane manchi prathi samayam naa lawyer naathu nundi. Ikkana prathi samayam naa lawyer naathu nundi."
+  },
+  {
+    "source": "BNSS-179",
+    "language": "en",
+    "question": "I am a woman witness. Can the police make me go to the station for questioning?",
+    "stop": "stop",
+    "tokens": 36,
+    "load_s": 0.01,
+    "seconds": 13.17,
+    "answer": "No, the police cannot require you to attend at a place other than your residence. They may only ask you to come to their station if you are willing to do so."
+  },
+  {
+    "source": "BNSS-179",
+    "language": "te",
+    "question": "నేను మహిళా సాక్షిని. విచారణ కోసం నన్ను పోలీస్ స్టేషన్‌కి రావాలని బలవంతం చేయవచ్చా?",
+    "stop": "stop",
+    "tokens": 108,
+    "load_s": 0.01,
+    "seconds": 27.03,
+    "answer": "నీ 60 ఏళ్లు తప్పినట్లైతే, మీరు మహిళ కాబట్టి బలవంతంగా పోలీస్ స్టేషన్‌కు వెళ్లించలేరు. మీరు నివాసానికి దూరంలో ఉంటే, ఆయన సమర్థన కోసం ప్రత్యేక నిబంధనలు అనుమతిస్తారు కానీ బలవంతం చేయలేరు."
+  },
+  {
+    "source": "BNSS-179",
+    "language": "te-Latn",
+    "question": "Nenu mahila sakshini. Police station ki nannu rammani balavantham cheyocha?",
+    "stop": "stop",
+    "tokens": 57,
+    "load_s": 0.04,
+    "seconds": 18.64,
+    "answer": "Police station ki aapka attend karnam chala vachina, lemmate 60 saalukku undi ani aapka mental ya physical disability undi. Aapka residence place lo only attend karanam chala vachina."
+  }
+]

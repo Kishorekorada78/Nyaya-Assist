@@ -1,0 +1,13 @@
+Set up and run Nyaya Assist on this laptop. I have extracted the ZIP and opened the Nyaya-Assist folder in Codex. Please perform the setup and verification for me, then explain how I can start the app again.
+
+1. Read START-HERE.md and inspect the project scripts before running them. Check the operating system, available disk space, installed tools, ports and any existing Nyaya Assist setup. If this is not Windows, explain the compatibility issues before changing the setup.
+
+2. Reuse compatible installations. Check PostgreSQL 19 and its pgvector extension, Python 3.12, Java 21 or newer, and Ollama. Help install missing free dependencies from official sources. Ask me if administrator access or a system-wide change is needed. Use the included frontend build and backend JAR when available. Only install frontend and Java build tools if rebuilding is necessary.
+
+3. Create a fresh local Python virtual environment if needed and install the runtime dependencies listed in START-HERE.md. Check for the Ollama models qwen3.5:4b and all-minilm:22m and download only missing models. Use local inference without paid APIs.
+
+4. Check the project database on localhost port 55432. For a fresh installation, use import-legal.ps1 with legal-only.dump. Verify pgvector, 13,070 legal records and 15,048 embeddings. If tables already exist, inspect them first and skip importing if the index is complete. Do not drop or overwrite existing data or change other PostgreSQL instances. Keep passwords private.
+
+5. Start the application using start.ps1 and leave it running. Open http://127.0.0.1:8086/ and check the frontend, backend, database, MCP search and Ollama. Run guest chat tests with saving disabled in English, Telugu and Roman Telugu. Check the sources and reply language separately. Do not hardcode answers or claim legal accuracy based only on a matching source.
+
+6. Fix setup issues within the project where possible. If blocked, explain what failed and the smallest step I need to take. Finish with a short checklist of what passed, what remains, the local app link, and the exact commands for stopping and restarting the app. Do not upload or publish any project data.

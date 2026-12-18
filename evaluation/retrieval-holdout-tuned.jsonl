@@ -1,0 +1,30 @@
+{"id": 1, "lang": "en", "q": "My roommate walked away with my laptop to sell it behind my back. What offence is this?", "expected": "BNS-303", "primary": true, "hits": [], "seconds": 0.411}
+{"id": 2, "lang": "en", "q": "My local police say I must go to the district where the crime happened before they will register my FIR. Is that right?", "expected": "BNSS-173", "primary": true, "hits": ["BNSS-173"], "seconds": 0.332}
+{"id": 3, "lang": "en", "q": "My former boss threatened to damage my reputation unless I withdraw my complaint. Is that intimidation?", "expected": "BNS-351", "primary": true, "hits": ["BNS-351"], "seconds": 0.421}
+{"id": 4, "lang": "en", "q": "What remedies can a buyer get for a defective washing machine?", "expected": "CPA-39", "primary": true, "hits": ["CPA-39"], "seconds": 0.273}
+{"id": 5, "lang": "en", "q": "I was stopped at a breathalyser checkpoint after drinking. Does the alcohol level matter?", "expected": "MVA-185", "primary": true, "hits": ["MVA-185"], "seconds": 0.352}
+{"id": 6, "lang": "en", "q": "Can I nominate a person who should be notified when I am taken into custody?", "expected": "BNSS-48", "primary": true, "hits": ["BNSS-48"], "seconds": 0.283}
+{"id": 7, "lang": "en", "q": "Can an accused be compelled to be a witness against himself?", "expected": "COI-20", "primary": true, "hits": ["COI-20"], "seconds": 0.446}
+{"id": 8, "lang": "en", "q": "Is a prisoner eligible for free legal services?", "expected": "LSA-12", "primary": true, "hits": ["LSA-12"], "seconds": 0.447}
+{"id": 9, "lang": "en", "q": "Can my elderly mother ask for maintenance if she has no income?", "expected": "BNSS-144", "primary": true, "hits": ["BNSS-144"], "seconds": 0.598}
+{"id": 10, "lang": "en", "q": "Do police have power to detain a vehicle for lack of a permit?", "expected": "MVA-207", "primary": true, "hits": ["MVA-207", "MVA-5"], "seconds": 0.393}
+{"id": 11, "lang": "te", "q": "వద్దని స్పష్టంగా చెప్పినా రోజూ కాలేజీ దాకా వెంటపడుతున్నాడు. ఏం చేయాలి?", "expected": "BNS-78", "primary": true, "hits": ["BNS-78"], "seconds": 0.346}
+{"id": 12, "lang": "te", "q": "నా గురించి అబద్ధాలు రాసి నా పరువు తీశారు. చట్టం ఏమంటుంది?", "expected": "BNS-356", "primary": true, "hits": ["BNS-356"], "seconds": 0.339}
+{"id": 13, "lang": "te", "q": "పేద పిల్లల చదువు బాధ్యత ప్రభుత్వానిదేనా?", "expected": "COI-21A", "primary": true, "hits": ["COI-21A"], "seconds": 0.298}
+{"id": 14, "lang": "te", "q": "సాక్షిగా పోలీసు స్టేషన్ వద్దకు పిలిస్తే నేను వెళ్లాల్సిందేనా?", "expected": "BNSS-179", "primary": true, "hits": ["BNSS-179"], "seconds": 0.348}
+{"id": 15, "lang": "te", "q": "స్కూటర్ మీద వెనక కూర్చున్నవాళ్ళకి కూడా హెల్మెట్ అవసరమా?", "expected": "MVA-129", "primary": true, "hits": ["MVA-129"], "seconds": 0.27}
+{"id": 16, "lang": "te", "q": "ఇల్లు ఇప్పిస్తానని మొదటి నుంచీ మోసం చేసి డబ్బు తీసుకున్నాడు. ఇది నేరమేనా?", "expected": "BNS-318", "primary": true, "hits": ["BNS-318"], "seconds": 0.279}
+{"id": 17, "lang": "te", "q": "వినియోగదారుల సంఘం నా తరఫున ఫిర్యాదు దాఖలు చేయవచ్చా?", "expected": "CPA-35", "primary": true, "hits": ["CPA-35"], "seconds": 0.351}
+{"id": 18, "lang": "te", "q": "అరెస్టయ్యాక పోలీసుల ప్రశ్నల మధ్య న్యాయవాదిని కలుసుకోవచ్చా?", "expected": "BNSS-38", "primary": true, "hits": ["BNSS-38"], "seconds": 0.351}
+{"id": 19, "lang": "te", "q": "ఫైర్ ఇంజన్ వస్తుంటే రోడ్డు ఖాళీ చేయకపోతే ఏమవుతుంది?", "expected": "MVA-194E", "primary": true, "hits": ["MVA-194E"], "seconds": 0.35}
+{"id": 20, "lang": "te", "q": "అంటరానితనాన్ని సమర్థించడం చట్టం ఒప్పుకుంటుందా?", "expected": "COI-17", "primary": true, "hits": ["COI-17"], "seconds": 0.3}
+{"id": 21, "lang": "te-Latn", "q": "Online lo FIR cheppina tarvatha sign kuda avasarama?", "expected": "BNSS-173", "primary": true, "hits": ["BNSS-173"], "seconds": 0.351}
+{"id": 22, "lang": "te-Latn", "q": "Bus stop lo naa purse laakkoni paripoyadu. E case idi?", "expected": "BNS-304", "primary": true, "hits": ["BNS-304"], "seconds": 0.302}
+{"id": 23, "lang": "te-Latn", "q": "Inka arrest avvaledu, munduga bail adagocha?", "expected": "BNSS-482", "primary": true, "hits": ["BNSS-482"], "seconds": 0.328}
+{"id": 24, "lang": "te-Latn", "q": "Consumer forum ki vellataniki time limit emaina unda?", "expected": "CPA-69", "primary": true, "hits": ["CPA-69"], "seconds": 0.336}
+{"id": 25, "lang": "te-Latn", "q": "Helmet veyyaledani challan icharu, punishment enti?", "expected": "MVA-194D", "primary": true, "hits": ["MVA-194D", "MVA-129"], "seconds": 0.367}
+{"id": 26, "lang": "te-Latn", "q": "Uchita nyaya sahayam pillalaki kuda dorukuthunda?", "expected": "LSA-12", "primary": true, "hits": ["LSA-12", "LSA-13"], "seconds": 0.369}
+{"id": 27, "lang": "te-Latn", "q": "Arrest ayyaka magistrate mundu eppatlopu haajaru parachaali?", "expected": "BNSS-58", "primary": true, "hits": ["BNSS-58"], "seconds": 0.282}
+{"id": 28, "lang": "te-Latn", "q": "Chattam mundu andariki samaanatvam anedi pourulaku maatrame naa?", "expected": "COI-14", "primary": true, "hits": ["COI-14"], "seconds": 0.275}
+{"id": 29, "lang": "te-Latn", "q": "Warranty lo unna faulty TV replacement adagavachha?", "expected": "CPA-39", "primary": true, "hits": ["CPA-39"], "seconds": 0.219}
+{"id": 30, "lang": "te-Latn", "q": "Naa family ni champestamani bediristunnaru. Dinni em antaru?", "expected": "BNS-351", "primary": true, "hits": ["BNS-351"], "seconds": 0.282}

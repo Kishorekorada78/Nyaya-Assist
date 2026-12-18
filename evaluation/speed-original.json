@@ -1,0 +1,44 @@
+[
+ {
+  "q": "Can someone secretly taking my bag count as theft?",
+  "s": 7.28,
+  "route": "model",
+  "language": "en",
+  "reply": "Yes, if someone moves your bag dishonestly without your consent to take it away, they commit theft under Section 303 of the Bharatiya Nyaya Sanhita (BNS).\n\nSources · check applicability and amendments\nBNS-303 · Theft. · PDF p. 86\nhttps://cdnbbsr.s3waas.gov.in/s3ec04322f62469c5e3c7dc3e58f5a4d1e/uploads/2024/06/2024062999-1.pdf#page=86"
+ },
+ {
+  "q": "ఆర్టికల్ 17 ప్రకారం అంటరానితనం చట్టబద్ధమా?",
+  "s": 18.45,
+  "route": "model",
+  "language": "te",
+  "reply": "అవును, ఆర్టికల్ 17 ప్రకారం అంటరానితనం (Untouchability) పూర్తిగా నిషేదించబడింది.\n\nSources · check applicability and amendments\nCOI-17 · Abolition of Untouchability. · PDF p. 40\nhttps://www.legislative.gov.in/static/uploads/2025/08/b9a933fb88c0a5afba254256bc55a3f0.pdf#page=40"
+ },
+ {
+  "q": "Naa phone theft ayindi. Theft ante enti?",
+  "s": 19.03,
+  "route": "model-transliterated",
+  "language": "te-Latn",
+  "reply": "mee phonnu mee anumati lekundaa teesukuvelladam duradrushtakarangaa bhaaviste, aa phonnu mee nundi teeyadam duradrushtakarangaa bhaavinchi, daanini teesukovadaaniki prayatniste adi dongatanam (Theft) ani pariganinchabadutundi.\n\nSources · check applicability and amendments\nBNS-303 · Theft. · PDF p. 86\nhttps://cdnbbsr.s3waas.gov.in/s3ec04322f62469c5e3c7dc3e58f5a4d1e/uploads/2024/06/2024062999-1.pdf#page=86"
+ },
+ {
+  "q": "Is untouchability allowed under Article 17?",
+  "s": 4.03,
+  "route": "model",
+  "language": "en",
+  "reply": "No, untouchability is abolished and its practice in any form is forbidden under Article 17.\n\nSources · check applicability and amendments\nCOI-17 · Abolition of Untouchability. · PDF p. 40\nhttps://www.legislative.gov.in/static/uploads/2025/08/b9a933fb88c0a5afba254256bc55a3f0.pdf#page=40"
+ },
+ {
+  "q": "దొంగతనం అంటే ఏమిటి?",
+  "s": 37.05,
+  "route": "model",
+  "language": "te",
+  "reply": "దొంగతనం అంటే, ఎవరైనా ఒకరి అనుమతి లేకుండా దుష్టార్థంగా ఆ వస్తువును తీసుకోవడానికి ప్రయత్నిస్తూ ఆ వస్తువును కదిలిస్తే.\n\nSources · check applicability and amendments\nBNS-303 · Theft. · PDF p. 86\nhttps://cdnbbsr.s3waas.gov.in/s3ec04322f62469c5e3c7dc3e58f5a4d1e/uploads/2024/06/2024062999-1.pdf#page=86"
+ },
+ {
+  "q": "Article 17 prakaram antaranitanam anumatinchara?",
+  "s": 14.42,
+  "route": "model-transliterated",
+  "language": "te-Latn",
+  "reply": "avunu, aartikal 17 prakaaram antaraanitanaanni nishedhinchaaru.\n\nSources · check applicability and amendments\nCOI-17 · Abolition of Untouchability. · PDF p. 40\nhttps://www.legislative.gov.in/static/uploads/2025/08/b9a933fb88c0a5afba254256bc55a3f0.pdf#page=40"
+ }
+]

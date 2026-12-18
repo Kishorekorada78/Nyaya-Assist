@@ -1,0 +1,110 @@
+{
+  "bnss": {
+    "title": "Bharatiya Nagarik Suraksha Sanhita, 2023",
+    "url": "https://cdnbbsr.s3waas.gov.in/s3ec0487f7ee4fdb57bdfd52179947211b/uploads/2024/08/2024082970.pdf",
+    "sha256": "1075200A27396E6AF85ADD638517FC7062BECA7A1644C80240F3799342E1E71B",
+    "start": 12,
+    "end": 57,
+    "sections": {
+      "35": "Arrest without warrant and notice of appearance",
+      "36": "Identification of arresting officer and memorandum of arrest",
+      "38": "Meeting a lawyer during police interrogation after arrest",
+      "47": "Arrest grounds and right to bail information",
+      "48": "Informing relative or friend about arrest",
+      "53": "Medical examination of arrested person",
+      "56": "Health and safety in custody",
+      "57": "Taking an arrested person before a magistrate",
+      "58": "Police detention after arrest and twenty four hours",
+      "173": "FIR registration refusal police complaint cognizable offence and copy",
+      "174": "Reporting a non cognizable offence to police",
+      "179": "Witness called to police station attendance written order women questioned at residence",
+      "180": "Examination of witnesses by police",
+      "181": "Signing police statements during investigation",
+      "182": "Inducement promise or threat during investigation"
+    },
+    "retrieved": "2026-12-17"
+  },
+  "bns": {
+    "title": "Bharatiya Nyaya Sanhita, 2023",
+    "url": "https://cdnbbsr.s3waas.gov.in/s3ec04322f62469c5e3c7dc3e58f5a4d1e/uploads/2024/06/2024062999-1.pdf",
+    "sha256": "140D170461774B5CE59794A2C5424DC9041DECBE42EF8227A43BA59E4B5F2F70",
+    "start": 37,
+    "end": 106,
+    "sections": {
+      "74": "Assault or criminal force against woman",
+      "75": "Sexual harassment",
+      "77": "Voyeurism private images",
+      "78": "Stalking repeated unwanted contact online monitoring",
+      "79": "Insulting modesty of woman",
+      "351": "Criminal intimidation threats harm family reputation",
+      "352": "Intentional insult provoking breach of peace"
+    },
+    "retrieved": "2026-12-17"
+  },
+  "mva": {
+    "title": "Motor Vehicles Act, 1988",
+    "url": "https://transport.rajasthan.gov.in/content/dam/transport/transport-dept/pdf/Act%26Rules/motor%20vehicle%20act%2C%201988.pdf",
+    "sha256": "A5B3A6AB7E23595ECF6D4B3C4D0C419DD82218DB4DEC0CB00B0C690C791C659B",
+    "start": 12,
+    "end": 111,
+    "sections": {
+      "128": "Motorcycle pillion safety",
+      "129": "Motorcycle helmet protective headgear requirement",
+      "130": "Producing driving licence and registration documents",
+      "206": "Impounding driving licence and vehicle documents",
+      "207": "Traffic police bike seizure detention vehicle release receipt",
+      "194D": "Motorcycle helmet penalty challan no protective headgear",
+      "3": "Necessity for driving licence",
+      "4": "Age limit for driving motor vehicles",
+      "5": "Responsibility of vehicle owners for unlicensed driving",
+      "39": "Necessity for registration",
+      "52": "Alteration of motor vehicle",
+      "66": "Necessity for transport permits",
+      "122": "Leaving vehicle in dangerous position",
+      "134": "Duty of driver in accident causing injury",
+      "134A": "Protection of Good Samaritans",
+      "146": "Necessity for third party insurance",
+      "183": "Driving at excessive speed",
+      "184": "Dangerous driving",
+      "185": "Drunken driving",
+      "194B": "Safety belts and seating of children",
+      "194E": "Free passage to emergency vehicles"
+    },
+    "retrieved": "2026-12-17",
+    "anchors": {
+      "3": 12,
+      "4": 12,
+      "5": 12,
+      "39": 28,
+      "52": 36,
+      "66": 44,
+      "122": 76,
+      "134": 79,
+      "134A": 79,
+      "146": 83,
+      "183": 99,
+      "184": 100,
+      "185": 100,
+      "194B": 104,
+      "194E": 104
+    }
+  },
+  "lsa": {
+    "title": "Legal Services Authorities Act, 1987",
+    "url": "https://cdnbbsr.s3waas.gov.in/s39f329089b8d9644b96ba05d545355d67/uploads/2025/06/20250602177342138.pdf",
+    "sha256": "4601C585A2FCD8CAD87FAA197AA543EBCBC966B5A19A2B31644D462C78D8ED78",
+    "start": 11,
+    "end": 17,
+    "sections": {
+      "12": "Free legal aid eligibility women children custody",
+      "13": "Entitlement to free legal services prima facie case",
+      "19": "Organisation and jurisdiction of Lok Adalats",
+      "21": "Award of Lok Adalat"
+    },
+    "retrieved": "2026-12-17",
+    "anchors": {
+      "19": 15,
+      "21": 17
+    }
+  }
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "source": "COI-21A",
+    "language": "en",
+    "question": "Under Article 21A, which children must get free and compulsory education?",
+    "stop": "stop",
+    "tokens": 28,
+    "load_s": 4.88,
+    "seconds": 9.27,
+    "answer": "Under Article 21A, the State shall provide free and compulsory education to all children of the age of six to fourteen years."
+  },
+  {
+    "source": "COI-21A",
+    "language": "te",
+    "question": "ఆర్టికల్ 21ఏ ప్రకారం ఏ వయసు పిల్లలకు ఉచిత నిర్బంధ విద్య అందాలి?",
+    "stop": "stop",
+    "tokens": 100,
+    "load_s": 0.01,
+    "seconds": 13.41,
+    "answer": "ఇది మౌస్‌మ ప్రకారం 21A ప్రకారంలో ఉన్నాయి. ఈ వయసు 6 లాభ్యంతో 14 వారిలో."
+  },
+  {
+    "source": "COI-21A",
+    "language": "te-Latn",
+    "question": "Article 21A prakaram e vayasu pillalaki uchita vidya ivvali?",
+    "stop": "stop",
+    "tokens": 74,
+    "load_s": 0.01,
+    "seconds": 8.84,
+    "answer": "Mee Article 21A prakaram e vayasu pillalaki uchita vidya ivvali nee prashnaku samadhanam. Mee e bhasha, e manushyaku sahitya maahitaku samayina e vidya ivvali e samarambhu kari."
+  },
+  {
+    "source": "BNSS-38",
+    "language": "en",
+    "question": "Can I meet a lawyer throughout police interrogation after arrest?",
+    "stop": "stop",
+    "tokens": 17,
+    "load_s": 0.01,
+    "seconds": 2.33,
+    "answer": "No, you are entitled to meet a lawyer during interrogation, but not throughout."
+  },
+  {
+    "source": "BNSS-38",
+    "language": "te",
+    "question": "నన్ను అరెస్ట్ చేశారు. పోలీసుల విచారణ మొత్తం నా లాయర్ నాతో ఉండొచ్చా?",
+    "stop": "stop",
+    "tokens": 160,
+    "load_s": 0.01,
+    "seconds": 15.73,
+    "answer": "నుండి పోలీసు నుండి విచారణం నా లాయర్ నాతో ఉండొచ్చా. నుండి లాయర్ నాతో విచారణ మొత్తం నా లాయర్ నాతో ఉండొచ్చా."
+  },
+  {
+    "source": "BNSS-38",
+    "language": "te-Latn",
+    "question": "Nannu arrest chesaru. Police vicharana mottam naa lawyer naatho undochha?",
+    "stop": "stop",
+    "tokens": 40,
+    "load_s": 0.01,
+    "seconds": 4.64,
+    "answer": "Nannu arrest chesaru, police vicharana mottam naa lawyer naatho undochha, but naatho throughout vicharana mottam."
+  },
+  {
+    "source": "BNSS-179",
+    "language": "en",
+    "question": "I am a woman witness. Can the police make me go to the station for questioning?",
+    "stop": "stop",
+    "tokens": 40,
+    "load_s": 0.01,
+    "seconds": 8.3,
+    "answer": "Yes, the police can require you to attend the station for questioning if you are within their limits and are acquainted with the case. They may permit you to attend at your residence if you prefer."
+  },
+  {
+    "source": "BNSS-179",
+    "language": "te",
+    "question": "నేను మహిళా సాక్షిని. విచారణ కోసం నన్ను పోలీస్ స్టేషన్‌కి రావాలని బలవంతం చేయవచ్చా?",
+    "stop": "stop",
+    "tokens": 156,
+    "load_s": 0.01,
+    "seconds": 23.56,
+    "answer": "మహిళా సాక్షిని నేను పోలీస్ స్టేషన్‌కి రావాలని బలవంతం చేయవచ్చా. ప్రతినిధి నుండి సరైన పద్ధతిని తెలిపండండి."
+  },
+  {
+    "source": "BNSS-179",
+    "language": "te-Latn",
+    "question": "Nenu mahila sakshini. Police station ki nannu rammani balavantham cheyocha?",
+    "stop": "stop",
+    "tokens": 30,
+    "load_s": 0.01,
+    "seconds": 7.19,
+    "answer": "Nenu mahila sakshini balavantham cheyocha police stationu. Police officer rules telugu mandiram cheyocha."
+  }
+]

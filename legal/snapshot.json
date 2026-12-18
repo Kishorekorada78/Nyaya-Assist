@@ -1,0 +1,34 @@
+{
+  "bnss": {
+    "url": "https://cdnbbsr.s3waas.gov.in/s3ec0487f7ee4fdb57bdfd52179947211b/uploads/2024/08/2024082970.pdf",
+    "sha256": "1075200A27396E6AF85ADD638517FC7062BECA7A1644C80240F3799342E1E71B"
+  },
+  "bns": {
+    "url": "https://cdnbbsr.s3waas.gov.in/s3ec04322f62469c5e3c7dc3e58f5a4d1e/uploads/2024/06/2024062999-1.pdf",
+    "sha256": "140D170461774B5CE59794A2C5424DC9041DECBE42EF8227A43BA59E4B5F2F70"
+  },
+  "coi": {
+    "url": "https://www.legislative.gov.in/static/uploads/2025/08/b9a933fb88c0a5afba254256bc55a3f0.pdf",
+    "sha256": "C2E0F5F7A670D362038190D6792A688A37C25B3918B62F924CB7FE7444AE2608"
+  },
+  "cpa": {
+    "url": "https://consumeraffairs.gov.in/public/upload/files/CP%20Act%202019_1732700731.pdf",
+    "sha256": "0AE7F82AB5B77D50087CD4CD2DD2DBC12755C0BDB31371FDEFD042B020D50756"
+  },
+  "mva": {
+    "url": "https://transport.rajasthan.gov.in/content/dam/transport/transport-dept/pdf/Act%26Rules/motor%20vehicle%20act%2C%201988.pdf",
+    "sha256": "A5B3A6AB7E23595ECF6D4B3C4D0C419DD82218DB4DEC0CB00B0C690C791C659B"
+  },
+  "lsa": {
+    "url": "https://cdnbbsr.s3waas.gov.in/s39f329089b8d9644b96ba05d545355d67/uploads/2025/06/20250602177342138.pdf",
+    "sha256": "4601C585A2FCD8CAD87FAA197AA543EBCBC966B5A19A2B31644D462C78D8ED78"
+  },
+  "states/tel.traineddata": {
+    "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/tel.traineddata",
+    "sha256": "D10691FDDD5B67802E1C12800EBB321D3B8BCD8D24A2AC3FF206F93188C04AB5"
+  },
+  "states/eng.traineddata": {
+    "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/eng.traineddata",
+    "sha256": "7D4322BD2A7749724879683FC3912CB542F19906C83BCC1A52132556427170B2"
+  }
+}

@@ -18,6 +18,18 @@ class LegalMcp {
     private long id;
     LegalMcp(ObjectMapper json){this.json=json;}
 
+    // Start the local worker before accepting traffic. Guidance and drafts
+    // should still open if the worker is temporarily unavailable.
+    @jakarta.annotation.PostConstruct
+    synchronized void warmUp(){
+        try { connect(); }
+        catch(Exception unavailable){
+            if(server!=null)server.destroyForcibly();
+            server=null;
+            System.err.println("MCP unavailable at startup. Will retry on request.");
+        }
+    }
+
     private void send(Object message)throws IOException{
         output.write(json.writeValueAsString(message));
         output.newLine();
@@ -41,7 +53,8 @@ class LegalMcp {
     private void connect()throws Exception{
         if(server!=null&&server.isAlive())return;
         var pb=new ProcessBuilder(".venv/Scripts/python.exe","-X","utf8","tools/legal_mcp.py");
-        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+        pb.environment().remove("GEMINI_API_KEY");
+        pb.redirectError(ProcessBuilder.Redirect.DISCARD);
         server=pb.start();
         input=server.inputReader(StandardCharsets.UTF_8);
         output=server.outputWriter(StandardCharsets.UTF_8);

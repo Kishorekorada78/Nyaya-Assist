@@ -36,6 +36,18 @@ ROMAN = {
 def normalize(query):
     """Normalize only retrieval text. Never modify the citizen's message."""
     q=query.casefold().replace("371-i","371i").replace("\u200c","").replace("\u200d","")
+    q=q.translate(str.maketrans("०१२३४५६७८९௦௧௨௩௪௫௬௭௮௯","01234567890123456789"))
+    for term,english in {
+        "एफआईआर":"fir","एफआइआर":"fir","எஃப்ஐஆர்":"fir","முதல் தகவல் அறிக்கை":"fir",
+        "अनुच्छेद":"article","உறுப்பு":"article","धारा":"section","பிரிவு":"section",
+        "संविधान":"constitution","அரசியலமைப்பு":"constitution","शिक्षा":"education","கல்வி":"education",
+        "गवाह":"witness","சாட்சி":"witness","थाना":"station","थाने":"station","காவல் நிலைய":"station",
+        "चोरी":"theft","திருட":"theft","मुफ्त कानूनी":"free legal aid","இலவச சட்ட":"free legal aid",
+        "हेलमेट":"helmet","தலைக்கவச":"helmet","धमकी":"threat","மிரட்ட":"threat","उपभोक्ता":"consumer","நுகர்வோர்":"consumer",
+        "समानता":"equality","சமத்துவ":"equality","वकील":"lawyer","வழக்கறிஞ":"lawyer","गिरफ्तार":"arrest","கைது":"arrest",
+        "दर्ज नहीं":"refuse register","பதிவு செய்ய மற":"refuse register"
+    }.items():q=q.replace(term," "+english+" ")
+    q=re.sub(r'[\u0900-\u097f\u0b80-\u0bff]+',' ',q)
     q=q.translate(str.maketrans("౦౧౨౩౪౫౬౭౮౯","0123456789"))
     for term,code in [("ఆంధ్రప్రదేశ్","andhra pradesh"),("తెలంగాణ","telangana"),
                       ("రాజ్యాంగం","constitution"),("ఆర్టికల్","article"),("అధికరణం","article"),

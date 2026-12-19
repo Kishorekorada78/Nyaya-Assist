@@ -24,7 +24,8 @@ with sync_playwright() as pw, TemporaryDirectory(dir=".venv") as folder:
         click("Stop" if button=="Dictate" else button)
         expect(field).to_have_value(re.compile(".*bicycle.*stolen.*",re.I),timeout=100000)
         print("Real transcription:",field.input_value(),flush=True)
-    page.goto("http://127.0.0.1:8086/#chat/draft")
+    page.add_init_script("localStorage.setItem('nyaya.welcome','1')")
+    page.goto("http://127.0.0.1:"+os.getenv("NYAYA_TEST_PORT","8086")+"/#chat/draft")
     def click(name):
         page.get_by_role("button",name=name,exact=True).click()
     for idx,(name,section) in enumerate([
@@ -45,24 +46,24 @@ with sync_playwright() as pw, TemporaryDirectory(dir=".venv") as folder:
             assert section in text and "Edited end" in text and ("bicycle" if idx==0 else "Test detail 4") in text,text
         print(name,"passed",flush=True)
         click("Clear and start over")
-    page.goto("http://127.0.0.1:8086/#chat/verified")
+    page.goto("http://127.0.0.1:"+os.getenv("NYAYA_TEST_PORT","8086")+"/#chat/verified")
     page.get_by_label("Legal question").fill("Can you guarantee I will win my case?")
     click("Check source")
     page.get_by_text("District Legal Services Authority",exact=False).first.wait_for()
     print("redirect passed")
-    page.goto("http://127.0.0.1:8086/#chat")
+    page.goto("http://127.0.0.1:"+os.getenv("NYAYA_TEST_PORT","8086")+"/#chat")
     message=page.get_by_label("Message",exact=True)
     message.fill("Test")
     record("Microphone",message)
     assert message.input_value().startswith("Test ")
     assert not page.locator("article").count()
     page.get_by_role("combobox",name="Language",exact=True).select_option(label="తెలుగు")
-    page.goto("http://127.0.0.1:8086/#chat/draft")
+    page.goto("http://127.0.0.1:"+os.getenv("NYAYA_TEST_PORT","8086")+"/#chat/draft")
     click("పోలీసులు ఎఫ్‌ఐఆర్ నమోదు చేయకపోతే")
     for step in range(5):
         page.locator("#guided").fill("పరీక్ష")
         click("ముసాయిదా పరిశీలించండి" if step==4 else "కొనసాగించండి")
-    draft=page.get_by_label("Edit application").input_value()
+    draft=page.get_by_label("దరఖాస్తు సవరించు").input_value()
     assert "పరీక్ష" in draft and "173(4)" in draft and "సంతకం" in draft
     assert page.get_by_role("button", name="ముద్రించండి / PDFగా సేవ్ చేయండి").is_visible()
     print("chat speech recognition and Telugu draft passed")

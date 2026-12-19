@@ -27,7 +27,7 @@ public class App {
 
     @PostMapping(value="/dictate", consumes="application/octet-stream")
     Object dictate(HttpServletRequest req, @RequestParam String language) {
-        if (!Set.of("en","te").contains(language)) throw error(400,"Unsupported language.");
+        if (!Set.of("en","te","hi","ta").contains(language)) throw error(400,"Unsupported language.");
         final int limit = 32000 * 61;
         if (req.getContentLengthLong() > limit) throw error(413,"Recording too long.");
         if (!dictation.tryAcquire()) throw error(429,"Another recording is being transcribed.");
@@ -234,7 +234,7 @@ public class App {
         return Map.of();
     }
     record Rename(String title){}
-    record Ask(boolean cloud, UUID id,String message,String language,boolean save,List<Map<String,String>> context){}
+    record Ask(boolean detailed, boolean cloud, UUID id,String message,String language,boolean save,List<Map<String,String>> context){}
     @GetMapping("/laws") Object laws(){
         if(!indexReady())throw error(503,"Legal index unavailable. Run rebuild-legal.ps1.");
         return model.legal.call("list_sources",Map.of());
@@ -248,7 +248,7 @@ public class App {
     String validate(Ask ask){
         String q=Objects.toString(ask.message,"").strip();
         if(q.isEmpty()||q.length()>3000||ask.message.indexOf(0)>=0 ||
-           (ask.language!=null && !Set.of("auto","te","en","te-Latn","verified","english","telugu","roman","roman-telugu").contains(ask.language)))
+           (ask.language!=null && !Set.of("auto","te","hi","ta","en","te-Latn","verified","english","telugu","roman","roman-telugu").contains(ask.language)))
             throw error(400,"Check message and language.");
         if(ask.context!=null){
             if(ask.context.size()>6)throw error(400,"Too many turns.");
@@ -279,7 +279,7 @@ public class App {
         else if(ask.context!=null)for(var turn:ask.context){
             turns.add(Map.of("role",turn.get("role"),"content",turn.get("content")));
         }
-        Model.Result result=model.generate(turns,q,ask.language,ask.cloud);
+        Model.Result result=model.generate(turns,q,ask.language,ask.cloud,ask.detailed || ask.cloud);
         String reply=result.text();
         if(ask.save && user!=null){
             UUID id=ask.id==null?UUID.randomUUID():ask.id;

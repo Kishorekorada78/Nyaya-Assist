@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 
-const root = "http://127.0.0.1:8086/api/";
+const root = "http://127.0.0.1:" + (process.env.NYAYA_TEST_PORT || "8086") + "/api/";
 const suffix = randomUUID();
 const email = "nyaya-test-" + suffix + "@example.invalid";
 const other = "second-" + email;

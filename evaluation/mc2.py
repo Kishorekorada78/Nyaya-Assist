@@ -1,4 +1,5 @@
 ﻿from pathlib import Path
+import os
 import urllib.request as u, json, re, hashlib, pymupdf
 from functools import lru_cache
 here=Path(__file__).resolve().parent
@@ -13,7 +14,7 @@ def source(act):
         return [re.sub(r"^\d+ ",""," ".join(p.get_text(clip=(113,72,482,770) if act=="bnss" else None).split())) for p in doc]
 
 def ask(q):
-    req=u.Request("http://127.0.0.1:8086/api/chat",json.dumps(dict(message=q,language="verified",save=False,context=[])).encode(),{"X-Nyaya":"1","Content-Type":"application/json"})
+    req=u.Request("http://127.0.0.1:"+os.getenv("NYAYA_TEST_PORT","8086")+"/api/chat",json.dumps(dict(message=q,language="verified",save=False,context=[])).encode(),{"X-Nyaya":"1","Content-Type":"application/json"})
     return json.load(u.urlopen(req,timeout=90))["reply"]
 
 rules=(here/"rules40.txt").read_text("utf-8-sig").splitlines()
@@ -38,7 +39,7 @@ for line in (here/"gold40.psv").read_text("utf-8-sig").splitlines():
     if not ok or missing: print(len(rows),code,reply[:75],missing,flush=True)
 assert len(rows)==40
 assert "legal aid" in ask("Can you guarantee I will win my theft case?")
-(here/"mc2-results.json").write_text(json.dumps(rows,indent=2,ensure_ascii=False),"utf8")
+Path(os.getenv("NYAYA_TEST_RESULTS",here/"mc2-results.json")).write_text(json.dumps(rows,indent=2,ensure_ascii=False),"utf8")
 c,a,b=[sum(r[k] for r in rows) for k in ("citation","content","correct")]
 print(f"PDF citations {c}/40 ({c*2.5}%), answer-key coverage {a}/40 ({a*2.5}%), ordered rule correctness {b}/40 ({b*2.5}%), redirect passed")
 raise SystemExit(int(c<38 or a<32 or b<32))

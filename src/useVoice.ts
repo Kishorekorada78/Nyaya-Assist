@@ -85,7 +85,7 @@ export function useVoice(
     try {
       const body = await pcm16(blob);
       const response = await fetch(
-        "/api/dictate?language=" + (locale === "te-IN" ? "te" : "en"),
+        "/api/dictate?language=" + locale.split("-")[0],
         {
           method: "POST",
           headers: {

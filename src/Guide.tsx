@@ -1,3 +1,4 @@
+import {regional} from "./regionalFlows";
 ﻿import { useState } from "react";
 import { useLang } from "./main";
 import { useVoice } from "./useVoice";
@@ -104,14 +105,14 @@ export function Guide({
     [step, go] = useState(0),
     [answers, set] = useState<string[]>([]),
     [status, note] = useState("");
-  const { te, t } = useLang();
+  const { te, t, locale } = useLang();
   const choices = te
     ? flows.map((flow, i) => ({ ...flow, ...teluguFlows[i] }))
-    : flows;
+    : locale==="en"?flows:flows.map((flow,i)=>({...flow,...regional(locale,i)}));
   const f = choices[id];
   const { voice, listening, processing, voiceLabel, voiceStatus, upload } =
     useVoice(
-      te ? "te-IN" : "en-IN",
+      locale+"-IN",
       (phrase) => update([answers[step], phrase].filter(Boolean).join(" ")),
       note,
       id + "-" + step,
@@ -207,7 +208,7 @@ export function Guide({
           </p>
           <textarea
             className="draft"
-            aria-label="Edit application"
+            aria-label={t("Edit application","దరఖాస్తు సవరించు")}
             value={draft}
             onChange={(e) => edit(e.target.value || " ")}
           />
@@ -220,7 +221,7 @@ export function Guide({
                 unicode
                   ? window.print()
                   : pdf(draft).catch(() =>
-                      note("Download unavailable. Use Print."),
+                      note(t("Download unavailable. Use Print.","ప్రింట్ ఎంపిక వాడండి.")),
                     )
               }
             >
@@ -237,7 +238,7 @@ export function Guide({
               onClick={() =>
                 navigator.clipboard.writeText(draft).then(
                   () => note(t("Copied", "కాపీ అయింది")),
-                  () => note("Select and copy the draft manually."),
+                  () => note(t("Select and copy the draft manually.","ముసాయిదా ఎంచుకొని కాపీ చేయండి.")),
                 )
               }
             >
@@ -251,13 +252,13 @@ export function Guide({
             {f.title} · {step + 1} / 5
           </small>
           <progress
-            className="w-full accent-emerald-700"
+            aria-label={f.title} className="w-full accent-emerald-700"
             value={step + 1}
             max={5}
           />
           <label htmlFor="guided">{questions[step]}</label>
           <textarea
-            id="guided"
+            id="guided" maxLength={3000}
             className="border rounded-xl p-4"
             rows={4}
             value={answers[step] || ""}
@@ -333,8 +334,8 @@ export function Guide({
   );
 }
 
-export function Verified() {
-  const { t } = useLang();
+export function Verified({speak}:{speak:(text:string)=>void}) {
+  const { t,locale } = useLang();
   const [q, set] = useState(""),
     [reply, show] = useState(""),
     [busy, wait] = useState(false);
@@ -347,11 +348,11 @@ export function Verified() {
         )}
       </p>
       <textarea
-        aria-label="Legal question"
-        placeholder="Can police refuse to give a free copy of the FIR?"
+        aria-label={t("Legal question","చట్టపరమైన ప్రశ్న")}
+        placeholder={t("Legal question","చట్టపరమైన ప్రశ్న")}
         className="p-4 border rounded-xl"
         rows={3}
-        value={q}
+        maxLength={3000} value={q}
         onChange={(e) => set(e.target.value)}
       />
       <button
@@ -361,18 +362,19 @@ export function Verified() {
           wait(true);
           show("");
           try {
-            show(
-              (
-                await api<{ reply: string }>("chat", {
-                  message: q,
-                  language: "verified",
-                  save: false,
-                })
-              ).reply,
-            );
+            const result=await api<{reply:string;route:string}>("chat",{message:q,language:"verified",save:false});
+            const text=result.reply;
+            const intro=t("Check this original text with legal aid. It does not predict a result.","మూల పాఠాన్ని న్యాయ సహాయంతో తనిఖీ చేయండి. ఫలితాన్ని అంచనా వేయలేం.");
+            const fallback=t("I could not verify this. Please contact district legal aid.","ధృవీకరించలేకపోయాను. జిల్లా న్యాయ సేవా సంస్థను సంప్రదించండి.");
+            const sections=text.split("\n\n");
+            const localized=result.route==="verified" ?
+              [intro,sections[0].split("\n").slice(1).join("\n"),sections.at(-1)?.split("\n").slice(1).join("\n")].join("\n\n")
+              : result.route==="safety"?text:fallback;
+            show(locale==="en"?text:localized);
+            if(localStorage.getItem("nyaya.read")==="1") speak(result.route==="verified"?intro:localized);
           } catch {
             show(
-              "Verification unavailable. Contact your District Legal Services Authority for legal aid.",
+              t("Verification unavailable. Contact district legal aid.","ధృవీకరణ అందుబాటులో లేదు. జిల్లా న్యాయ సహాయం పొందండి."),
             );
           } finally {
             wait(false);

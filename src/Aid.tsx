@@ -77,7 +77,7 @@ export function Aid() {
             maxLength={80}
             value={query}
             onChange={(e) => search(e.target.value)}
-            aria-label="District"
+            aria-label={t("District","జిల్లా")}
             placeholder={t("Search district or city", "జిల్లా లేదా నగరం")}
           />
         </label>
@@ -163,7 +163,7 @@ export function Aid() {
           target="_blank"
           rel="noreferrer"
         >
-          {q} · OpenStreetMap ↗
+          {t(q,q==="Police station"?"పోలీస్ స్టేషన్":"జిల్లా న్యాయ సేవా సంస్థ")} · OpenStreetMap ↗
         </a>
       ))}
     </div>
@@ -178,6 +178,7 @@ type Entry = {
   occurred?: string;
 };
 export function Activity({ admin }: { admin: boolean }) {
+  const {t}=useLang();
   const [rows, set] = useState<Entry[]>([]);
   const [message, note] = useState("Loading…");
   useEffect(() => {
@@ -192,10 +193,10 @@ export function Activity({ admin }: { admin: boolean }) {
     <>
       <p>
         {admin
-          ? "Latest 50 account and chat actions"
-          : "Action counts over the last 24 hours"}
+          ? t("Latest 50 account and chat actions","చివరి 50 ఖాతా, చాట్ చర్యలు")
+          : t("Action counts over the last 24 hours","గత 24 గంటల కార్యకలాపాలు")}
       </p>
-      {message && <p role="status">{message}</p>}
+      {message && <p role="status">{t(message,message==="Loading…"?"లోడ్ అవుతోంది":"ఇటీవలి కార్యకలాపాలు లేవు")}</p>}
       {rows.map((r, i) => (
         <div className="office" key={i}>
           <strong>{r.action.replaceAll("_", " ")}</strong>

@@ -36,7 +36,7 @@ if (!(Test-Path .venv\Scripts\python.exe)) {
     if ($LASTEXITCODE) {throw 'Could not create Python environment'}
 }
 $python='.venv\Scripts\python.exe'
-& $python -m pip install mcp==1.30.0 'psycopg[binary]==3.3.10' pymupdf==2.3 pypdf==7.4.0 tesserocr==2.13.0 pillow==13.0.0
+& $python -m pip install mcp==1.30.0 'psycopg[binary]==3.3.10' pymupdf==2.3 pypdf==7.4.0 tesserocr==2.13.0 pillow==13.0.0 espeakng-loader==0.2.4
 if ($LASTEXITCODE) {throw 'Python dependencies failed'}
 if ($WithVoice) {
     & $python -m pip install faster-whisper==1.2.1 playwright==1.66.1

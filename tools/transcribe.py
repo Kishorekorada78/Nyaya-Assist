@@ -7,7 +7,7 @@ from faster_whisper import WhisperModel
 
 
 def transcribe(pcm, language):
-    if language not in {"en", "te"} or len(pcm) % 2 or len(pcm) > 32_000 * 61:
+    if language not in {"en", "te", "hi", "ta"} or len(pcm) % 2 or len(pcm) > 32_000 * 61:
         raise ValueError("Invalid audio")
     audio = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768
     if audio.size < 4800 or np.max(np.abs(audio)) < 0.001:

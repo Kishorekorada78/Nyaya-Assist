@@ -94,8 +94,13 @@ class Model {
     }
 
     Result generate(List<Map<String,Object>> history,String question,String choice,boolean cloud){
+        return generate(history,question,choice,cloud,true);
+    }
+    Result generate(List<Map<String,Object>> history,String question,String choice,boolean cloud,boolean detailed){
         ReplyLanguage lang=ReplyLanguage.resolve(choice,question);
         if(ReplyLanguage.urgentMessage(question))return new Result(lang.urgent(),"safety",lang.tag);
+        if(question.matches("(?is).*(?:guarantee.{0,45}win|predict.{0,25}(?:judg[e]?ment|verdict)|जीत की गारंटी|வெற்றி உறுதி).*") && !"verified".equals(choice))
+            return new Result(lang.missing(),"abstain",lang.tag);
         if ("verified".equals(choice)) {
             String reply = legal.call("verified_rule",Map.of("query",question)).path("reply").asText();
             return new Result(reply,reply.startsWith("Statutory extract")?"verified":"abstain","en");
@@ -133,6 +138,11 @@ class Model {
                 return new Result(lang.review()+sources,"reference",lang.tag);
             }
             String source=first.path("text").asText();
+            if(!detailed) {
+                String guide=QuickGuide.forSection(code,lang);
+                String section=source.length()>1600?source.substring(0,1600)+"…":source;
+                return new Result(guide+"\n\n"+code+"\n"+section+sources,"extract",lang.tag);
+            }
             boolean shortRule=hits.size()==1 && source.length()<350 && history.isEmpty()
                 && question.matches("(?is).*(article|section|ఆర్టికల్|సెక్షన్) *[0-9౦-౯]+.*")
                 && !question.matches("(?is).*(guarantee|will i win|predict|verdict).*");
@@ -173,7 +183,7 @@ class Model {
                 // Keep retrieval and urgent responses independent of the single GPU.
                 acquired=slot.tryAcquire(120,java.util.concurrent.TimeUnit.SECONDS);
                 if(!acquired)return new Result(lang.unverified()+sources,"reference",lang.tag);
-                if(shortRule)answer=translations.getOrDefault(source,"");
+                if(shortRule)answer=translations.getOrDefault(generationLanguage.tag+source,"");
                 if(answer.isEmpty()){
                     var body=Map.of("model",modelName,"stream",false,"think",false,"messages",messages,"keep_alive","15m",
                         "options",Map.of("temperature",0,"seed",42,"num_ctx",4096,"num_predict",128));
@@ -207,7 +217,7 @@ class Model {
             if(Pattern.compile("(?i)https?://|www\\.|(?:section|article|sec\\.|§)\\s*\\d|₹").matcher(withoutReference).find()
                     || truncated)
                 return new Result(lang.unverified()+sources,"reference",lang.tag);
-            if(shortRule && !fromCloud)translations.put(source,answer);
+            if(shortRule && !fromCloud)translations.put(generationLanguage.tag+source,answer);
             if(lang==ReplyLanguage.ROMAN){
                 answer=TeluguLatin.convert(answer);
                 if(ReplyLanguage.TELUGU.matcher(answer).find())return new Result(lang.unverified()+sources,"reference",lang.tag);

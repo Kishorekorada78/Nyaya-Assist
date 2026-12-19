@@ -1,3 +1,4 @@
+import {say,speaking,stopSpeaking} from "./speech";
 import {Aid, Activity} from "./Aid";
 import { useVoice } from "./useVoice";
 import { Guide, Verified } from "./Guide";
@@ -53,7 +54,7 @@ function Password({ confirm = false, login = false }) {
         />
         <button
           type="button"
-          aria-label={show ? "Hide password" : "Show password"}
+          aria-label={show ? t("Hide password","పాస్‌వర్డ్ దాచు") : t("Show password","పాస్‌వర్డ్ చూపు")}
           onClick={() => set(!show)}
         >
           {show ? <EyeOff /> : <Eye />}
@@ -129,7 +130,7 @@ export function Auth({ path }: { path: string }) {
               if (r.recovery) recovery(r.recovery);
               else location.hash = "chat";
             } catch (err) {
-              set((err as Error).message);
+              set(document.documentElement.lang==="en"?(err as Error).message:t("Please check your details and try again.","వివరాలు సరిచూసి మళ్లీ ప్రయత్నించండి."));
             } finally {
               wait(false);
             }
@@ -297,7 +298,7 @@ function Library() {
       <div className="flex flex-wrap gap-2">
         <input
           className="field min-w-0 flex-1"
-          aria-label="Search Acts"
+          aria-label={t("Find an Act or code","చట్టం వెతకండి")}
           placeholder={t("Find an Act or code", "చట్టం పేరు లేదా కోడ్")}
           value={filter}
           onChange={(e) => {
@@ -307,17 +308,17 @@ function Library() {
         />
         <select
           className="field"
-          aria-label="Jurisdiction"
+          aria-label={t("All jurisdictions","అన్ని ప్రాంతాలు")}
           value={region}
           onChange={(e) => {
             choose(e.target.value);
             more(18);
           }}
         >
-          <option value="">All jurisdictions</option>
-          <option value="India">Central</option>
-          <option>Andhra Pradesh</option>
-          <option>Telangana</option>
+          <option value="">{t("All jurisdictions","అన్ని ప్రాంతాలు")}</option>
+          <option value="India">{t("Central","కేంద్రం")}</option>
+          <option value="Andhra Pradesh">{t("Andhra Pradesh","ఆంధ్రప్రదేశ్")}</option>
+          <option value="Telangana">{t("Telangana","తెలంగాణ")}</option>
         </select>
       </div>
       {error ? (
@@ -353,16 +354,16 @@ function Library() {
                     rel="noreferrer"
                     className="text-teal-800 underline"
                   >
-                    Official PDF ↗ · {doc.retrieved}
+                    {t("Official PDF","అధికారిక PDF")} ↗ · {doc.retrieved}
                   </a>
                   {!!doc.ocr?.length && (
                     <p>
-                      OCR transcription · check the PDF on pages{" "}
+                      {t("Check OCR pages","OCR పేజీలు చూడండి")}{" "}
                       {doc.ocr.join(", ")}.
                     </p>
                   )}
                   <input
-                    aria-label="Filter provisions"
+                    aria-label={t("Filter provisions","సెక్షన్ వెతకండి")}
                     className="field w-full"
                     value={search}
                     onChange={(e) => find(e.target.value)}
@@ -398,6 +399,7 @@ function Library() {
   );
 }
 function Answer({ content }: { content: string }) {
+  const {t}=useLang();
   const [answer, ...sources] = content.split(
     "\n\nSources · check applicability and amendments\n",
   );
@@ -406,7 +408,7 @@ function Answer({ content }: { content: string }) {
   return (
     <div>
       {answer}
-      <h3>Sources · check applicability and amendments</h3>
+      <h3>{t("Sources · check applicability and amendments","ఆధారాలు · వర్తింపు, మార్పులు తనిఖీ చేయండి")}</h3>
       {parts.map((line, i) => {
         const code = line.split(" · ")[0],
           url = parts[i + 1] || "";
@@ -441,7 +443,9 @@ const links = [
   ],
 ];
 export function Workspace({ path }: { path: string }) {
-  const {te}=useLang();
+  const {locale}=useLang();
+  const [detailed,detail]=useState(false);
+  const [read,enable]=useState(()=>localStorage.getItem("nyaya.read")==="1");
   const [cloudReady,setCloudReady]=useState(false),[cloud,setCloud]=useState(false);
   const [indexReady,setIndexReady] = useState(false);
   useEffect(()=>{api<{gemini:boolean;indexReady:boolean}>("providers").then(x=>{
@@ -463,7 +467,7 @@ export function Workspace({ path }: { path: string }) {
     filter("");
     return () => window.speechSynthesis?.cancel();
   }, [path]);
-  const {listening,voice,processing,voiceStatus,voiceLabel}=useVoice(replyLanguage.startsWith("te") || (replyLanguage==="auto" && te) ? "te-IN":"en-IN",
+  const {listening,voice,processing,voiceStatus,voiceLabel}=useVoice((replyLanguage==="auto"?locale:replyLanguage.split("-")[0])+"-IN",
     phrase=>write(previous=>[previous,phrase].filter(Boolean).join(" ").slice(0,3000)),note,path);
   useEffect(()=>setCloud(false),[path]);
   const page = path.split("/")[1] || "";
@@ -485,7 +489,7 @@ export function Workspace({ path }: { path: string }) {
     note("");
   }
   function failed(e: unknown) {
-    note((e as Error).message);
+    note(locale==="en"?(e as Error).message:t("Service unavailable. Please retry.","సేవ అందుబాటులో లేదు. మళ్లీ ప్రయత్నించండి."));
   }
   async function loadHistory() {
     try {
@@ -522,12 +526,13 @@ export function Workspace({ path }: { path: string }) {
         message,
         save: saving && !!account.id,
         context: chatId ? [] : turns.slice(-6),
-        language: replyLanguage, cloud,
+        language: replyLanguage==="auto" && locale!=="en"?locale:replyLanguage, cloud, detailed,
       });
       if (seq !== request.current) return;
       if(r.route.startsWith("gemini"))note("Gemini · "+t("Check sources before relying on the answer.","ఆధారాలు తనిఖీ చేయండి."));
       else if(r.route==="extract")note(t("Direct statutory text · local source","చట్టంలోని అసలు పాఠం"));
       else if(cloud)note(t("Local response · Gemini was unavailable or unnecessary.","స్థానిక సమాధానం · Gemini అవసరం లేదు లేదా అందుబాటులో లేదు."));
+      if(read) speak(r.reply.split("\n\n")[0]);
       select(r.id);
       show([
         ...turns,
@@ -544,8 +549,12 @@ export function Workspace({ path }: { path: string }) {
   const matches = saved.filter((c) =>
     c.title.toLowerCase().includes(search.toLowerCase()),
   );
+  useEffect(()=>()=>stopSpeaking(),[path,locale]);
+  function speak(value:string){
+    say(value,replyLanguage==="auto"?locale:replyLanguage.split("-")[0],()=>note(t("Speech unavailable","వాయిస్ అందుబాటులో లేదు")));
+  }
   const spoken =
-    text.trim() || turns.at(-1)?.content.split("\n\nSources ·")[0] || "";
+    text.trim() || turns.at(-1)?.content.split("\n\n")[0] || "";
   const menu = [
     { id: "", icon: SquarePen, name: t("New chat", "కొత్త చాట్") },
     { id: "verified", icon: ShieldCheck, name: t("Verified answers","ధృవీకరించిన సమాధానాలు") },
@@ -581,7 +590,7 @@ export function Workspace({ path }: { path: string }) {
     <div className="workspace">
       {open && (
         <button
-          aria-label="Close menu"
+          aria-label={t("Close menu","మెనూ మూసివేయండి")}
           className="scrim"
           onClick={() => set(false)}
         />
@@ -612,7 +621,7 @@ export function Workspace({ path }: { path: string }) {
                 location.replace("#home");
                 location.reload();
               } catch (e) {
-                alert((e as Error).message);
+                alert(locale==="en"?(e as Error).message:t("Service unavailable. Please retry.","సేవ అందుబాటులో లేదు."));
               }
             }}
           >
@@ -629,14 +638,14 @@ export function Workspace({ path }: { path: string }) {
         <div className="row top">
           <button
             className="mobile"
-            aria-label="Menu"
+            aria-label={t("Menu","మెనూ")}
             onClick={() => set(!open)}
           >
             <Menu />
           </button>
           <span className="flex gap-2 items-center">
             <ShieldCheck size={18} />
-            {account.role ? account.role+" #"+account.id : t("Guest session", "అతిథి")}
+            {account.role ? t(account.role,({citizen:"పౌరుడు",volunteer:"స్వచ్ఛంద సేవకుడు",admin:"నిర్వాహకుడు"})[account.role])+" #"+account.id : t("Guest session", "అతిథి")}
           </span>
           <Lang />
         </div>
@@ -693,7 +702,7 @@ export function Workspace({ path }: { path: string }) {
                       }
                     }}
                   >
-                    {c.title}
+                    {c.title==="Saved conversation"?t("Saved conversation","సేవ్ చేసిన చాట్"):c.title}
                   </button>
                   <button
                     onClick={async () => {
@@ -739,6 +748,9 @@ export function Workspace({ path }: { path: string }) {
             </>
           ) : page === "settings" ? (
             <>
+              <button className="btn outline" onClick={()=>window.dispatchEvent(new Event("nyaya-welcome"))}>{t("Replay introduction","పరిచయం మళ్లీ చూడండి")}</button>
+              <label className="item"><input type="checkbox" checked={read} onChange={e=>{enable(e.target.checked);localStorage.setItem("nyaya.read",e.target.checked?"1":"0")}}/> {t("Read replies aloud","సమాధానాలు చదివి వినిపించు")}</label>
+              <label className="item"><input type="checkbox" checked={detailed} onChange={e=>detail(e.target.checked)}/> {t("Detailed AI explanation (slower)","వివరణాత్మక సమాధానం (నెమ్మదిగా)")}</label>
               <div className="item">
                 <Languages />
                 {t("Language", "భాష")}
@@ -780,7 +792,7 @@ export function Workspace({ path }: { path: string }) {
           ) : page === "help" ? <Aid/>
             : page === "activity" || page === "audit" ? (
               <Activity admin={page === "audit"}/>
-          ) : page === "draft" ? <Guide draft={draft} edit={edit}/> : page === "verified" ? <Verified/> : (
+          ) : page === "draft" ? <Guide draft={draft} edit={edit}/> : page === "verified" ? <Verified speak={speak}/> : (
             <div className="chat">
               {turns.length === 0 && (
                 <>
@@ -850,7 +862,7 @@ export function Workspace({ path }: { path: string }) {
                   <Languages size={16} />
                   {t("Reply in", "సమాధానం")}
                   <select
-                    aria-label="Reply language"
+                    aria-label={t("Reply language","సమాధాన భాష")}
                     value={replyLanguage}
                     disabled={busy||listening}
                     onChange={(e) => {
@@ -861,11 +873,11 @@ export function Workspace({ path }: { path: string }) {
                     <option value="auto">{t("Auto-detect", "ఆటో")}</option>
                     <option value="te">తెలుగు</option>
                     <option value="en">English</option>
-                    <option value="te-Latn">Roman Telugu</option>
+                    <option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="te-Latn">Roman Telugu</option>
                   </select>
                 </label>
                 <textarea
-                  aria-label="Message"
+                  aria-label={t("Message","సందేశం")}
                   maxLength={3000}
                   disabled={busy}
                   onKeyDown={(e) => {
@@ -892,26 +904,17 @@ export function Workspace({ path }: { path: string }) {
                   </a>
                   <div className="flex items-center gap-4">
                     <button
-                      aria-label="Read aloud"
+                      aria-label={t("Read aloud","చదివి వినిపించు")}
                       disabled={!spoken}
                       onClick={() => {
-                        if (!window.speechSynthesis)
-                          return note(
-                            t("Speech unavailable", "వాయిస్ అందుబాటులో లేదు"),
-                          );
-                        if (speechSynthesis.speaking)
-                          return speechSynthesis.cancel();
-                        const u = new SpeechSynthesisUtterance(spoken);
-                        u.lang = /[\u0c00-\u0c7f]/.test(spoken)
-                          ? "te-IN"
-                          : "en-IN";
-                        speechSynthesis.speak(u);
+                        if(speaking())return stopSpeaking();
+                        speak(spoken);
                       }}
                     >
                       <Volume2 />
                     </button>
                     <button
-                      aria-label="Microphone"
+                      aria-label={t("Microphone","మైక్")}
                       aria-pressed={listening}
                       disabled={busy || processing}
                       onClick={voice}
@@ -921,7 +924,7 @@ export function Workspace({ path }: { path: string }) {
                     </button>
                     <button
                       className="send"
-                      aria-label="Send"
+                      aria-label={t("Send","పంపండి")}
                       disabled={busy || listening || !text.trim()}
                       onClick={send}
                     >

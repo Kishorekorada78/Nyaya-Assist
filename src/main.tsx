@@ -1,3 +1,7 @@
+import {Welcome} from "./Welcome";
+import translations from "./languages.json";
+const table:Record<string,string[]>=translations;
+const names:Record<string,string>={en:"English",te:"తెలుగు",hi:"हिन्दी",ta:"தமிழ்"};
 import { useAccount } from "./api";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState, createContext, useContext } from "react";
@@ -26,9 +30,9 @@ import "./style.css";
 import { Auth, Workspace } from "./screens";
 
 const Language = createContext({
-  te: false,
+  te: false, locale:"en",
   t: (en: string, _te: string) => en,
-  toggle: () => {},
+  toggle: (_value:string) => {},
 });
 export const useLang = () => useContext(Language);
 export const topics = [
@@ -63,7 +67,7 @@ export const topics = [
 ];
 export function Brand() {
   return (
-    <a className="brand" href="#home">
+    <a className="brand" aria-label="Nyaya Assist" href="#home">
       <Scale size={34} strokeWidth={1.8} />
       <span>
         Nyaya <em>Assist</em>
@@ -72,15 +76,15 @@ export function Brand() {
   );
 }
 export function Lang() {
-  const { te, toggle } = useLang();
+  const { locale, toggle,t } = useLang();
   return (
     <label className="lang">
       <Languages size={19} />
-      {te ? "తెలుగు" : "English"}
+      {names[locale]}
       <ChevronDown size={15} />
-      <select aria-label="Language" value={te ? "te" : "en"} onChange={toggle}>
+      <select aria-label="Language" value={locale} onChange={e=>toggle(e.target.value)}>
         <option value="en">English</option>
-        <option value="te">తెలుగు</option>
+        <option value="te">తెలుగు</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option>
       </select>
     </label>
   );
@@ -133,7 +137,7 @@ function Home({ route }: { route: string }) {
             </a>
             <button
               className="mobile"
-              aria-label="Menu"
+              aria-label={t("Menu","మెనూ")}
               aria-expanded={open}
               onClick={() => set(!open)}
             >
@@ -158,7 +162,7 @@ function Home({ route }: { route: string }) {
             <p>
               {t(
                 "Describe your situation in simple words. Explore practical next steps with local AI and find official legal resources.",
-                "తెలుగు, ఇంగ్లీష్ లేదా రోమన్ తెలుగులో మీ సమస్య చెప్పండి. తదుపరి చర్యలు, అధికారిక చట్ట ఆధారాలు తెలుసుకోండి.",
+                "మీ భాషలో సమస్య చెప్పండి. తదుపరి చర్యలు, అధికారిక చట్ట ఆధారాలు తెలుసుకోండి.",
               )}
             </p>
             <div className="flex flex-wrap gap-4">
@@ -204,7 +208,7 @@ function Home({ route }: { route: string }) {
                 [
                   t("Tell your story", "సమస్య చెప్పండి"),
                   t(
-                    "Type in English, Telugu or Roman Telugu. Leave out private details.",
+                    "Ask in English, Telugu, Hindi or Tamil. Avoid personal details.",
                     "వ్యక్తిగత సమాచారం లేకుండా మీ సమస్య చెప్పండి.",
                   ),
                 ],
@@ -290,16 +294,17 @@ function Home({ route }: { route: string }) {
 function App() {
   const current = () => location.hash.slice(1) || "home";
   const [path, set] = useState(current),
-    [te, lang] = useState(localStorage.getItem("lang") === "te");
+    [locale, lang] = useState(()=>Object.keys(names).find(x=>x===localStorage.getItem("lang"))||"en");
+  const te=locale==="te";
   useEffect(() => {
     const change = () => set(current());
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
   }, []);
   useEffect(() => {
-    document.documentElement.lang = te ? "te" : "en";
-    localStorage.setItem("lang", te ? "te" : "en");
-  }, [te]);
+    document.documentElement.lang = locale;
+    localStorage.setItem("lang", locale);
+  }, [locale]);
   useEffect(() => {
     const target = document.getElementById(path);
     if (target) target.scrollIntoView();
@@ -308,11 +313,12 @@ function App() {
   return (
     <Language.Provider
       value={{
-        te,
-        t: (en, local) => (te ? local : en),
-        toggle: () => lang(!te),
+        te,locale,
+        t: (en, local) => te ? local : locale==="en" ? en : table[en]?.[locale==="hi"?0:1] ?? en,
+        toggle: lang,
       }}
     >
+      <Welcome/>
       {["login", "register", "forgot"].includes(path) ? (
         <Auth key={path} path={path} />
       ) : path.startsWith("chat") ? (

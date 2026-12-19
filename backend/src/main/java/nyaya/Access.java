@@ -42,7 +42,7 @@ class Access implements WebMvcConfigurer, HandlerInterceptor {
         }
         switch (route) {
             case "/api/{mode:register|login|forgot}" -> limit(ip+"/auth", 15, res);
-            case "/api/chat", "/api/preview", "/api/dictate" ->
+            case "/api/chat", "/api/preview", "/api/dictate", "/api/speak" ->
                 limit(ip+route, 60, res);
             case "/api/me", "/api/logout", "/api/providers", "/api/laws", "/api/laws/{code}" -> {}
             case "/api/chats", "/api/chats/{id}" -> app.owner(req);

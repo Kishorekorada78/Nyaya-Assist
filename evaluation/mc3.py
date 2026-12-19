@@ -24,6 +24,7 @@ with sync_playwright() as pw, psycopg.connect(host="127.0.0.1",port=55432,dbname
     browser=pw.chromium.launch(channel="chrome",headless=True)
     page=browser.new_page(geolocation={"latitude":17.72,"longitude":83.3},
         permissions=["geolocation"],viewport={"width":390,"height":844})
+    page.add_init_script("localStorage.setItem('nyaya.welcome','1')")
     page.goto(url+"/#chat/help")
     search=page.get_by_role("searchbox")
     for d in sorted(districts):
@@ -59,6 +60,7 @@ with sync_playwright() as pw, psycopg.connect(host="127.0.0.1",port=55432,dbname
     try:
         for role in ["citizen","volunteer","admin"]:
             ctx=browser.new_context()
+            ctx.add_init_script("localStorage.setItem('nyaya.welcome','1')")
             client=ctx.request
             clients[role]=client
             credentials=dict(email=secrets.token_hex(14)+"@example.invalid",password=secrets.token_urlsafe(24))

@@ -1,5 +1,9 @@
 # Nyaya Assist
 
+**First time on Windows?** Install the prerequisites below, clone the repository and run `.\setup.ps1 -WithVoice`. After setup finishes, run `.\test-all.ps1` for the full Phase 2 checks. Then use `.\start.ps1` to launch the app. For later starts, only the last command is needed.
+
+[Setup](#1-install-prerequisites) · [Testing](#phase-2-testing-and-demo) · [Troubleshooting](#troubleshooting) · [Measured results](PHASE-2-REPORT.md)
+
 Local legal-information assistant for India with a React frontend, Spring Boot backend, Python MCP tools, PostgreSQL with pgvector and Ollama.
 
 - [Guided drafts and verified answers demo](MC2.md)
@@ -9,7 +13,7 @@ Local legal-information assistant for India with a React frontend, Spring Boot b
 
 ## Windows laptop setup from GitHub
 
-Use this guide for a fresh clone on 64-bit Windows. The app runs locally with English, Telugu and Roman Telugu responses. It builds its own legal database from public PDFs. No legal-only.dump, Docker, paid API key or copied credentials are needed. The older START-HERE.md describes a separate packaged distribution.
+Use this guide for a fresh clone on 64-bit Windows. The app runs locally with English, Telugu, Hindi and Tamil screens and an additional Roman Telugu reply mode. It builds its own legal database from public PDFs. No legal-only.dump, Docker, paid API key or copied credentials are needed. The older START-HERE.md describes a separate packaged distribution.
 
 ### 1. Install prerequisites
 
@@ -81,9 +85,10 @@ Invoke-RestMethod http://127.0.0.1:8086/api/providers
 (Invoke-RestMethod http://127.0.0.1:8086/api/laws/BNSS-179).page
 . .\database.ps1
 try {
-    node verify.mjs --accounts-only
     node verify.mjs
+    if ($LASTEXITCODE) { throw 'Account or citation test failed' }
     .\.venv\Scripts\python.exe -X utf8 tools/test_retrieval.py
+    if ($LASTEXITCODE) { throw 'Retrieval test failed' }
 } finally { $env:NYAYA_DB_PASSWORD=$null }
 ```
 
@@ -114,6 +119,59 @@ For a code update, stop the app, check `git status`, then run `git pull --ff-onl
 | HTTP 429 during repeated tests | Wait a minute for the local rate limit to reset before retrying. |
 
 The project database, extension and Windows-protected credentials are stored under %LOCALAPPDATA%\NyayaAssist. Do not copy that folder between accounts or delete it to troubleshoot. Never commit secrets, account data, model weights or downloaded PDFs. The [local audit](LOCAL-AUDIT.md) records the tested configuration and known limits. Tests check software behavior and do not establish legal accuracy.
+
+## Phase 2 testing and demo
+
+Run the full suite from the repository root after full setup. Stop the interactive server with Ctrl+C first. The suite rebuilds the frontend and starts its own temporary servers. Keep Ollama running and avoid starting another build while Chrome is testing. Allow several minutes. Use a regular PowerShell 7 window under the same account used for setup.
+
+If you already have the previous version, stop the app, review local changes with `git status`, and run `git pull --ff-only` when the working tree is clean. Run `.\setup.ps1 -WithVoice` to refresh dependencies and rebuild the index. Skip the next dependency-only command in that case.
+
+For an existing checkout, run npm.cmd ci and install the local voice dependency with this command before rebuilding.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install espeakng-loader==0.2.4
+```
+
+For a fresh checkout, the full setup command above installs the voice, OCR and browser dependencies. Start Ollama and keep the project database available. Chrome, the full Whisper setup and JDK 21+ are needed for the complete test command.
+
+```powershell
+.\test-all.ps1
+```
+
+Look for **PASS suite** and a coverage percentage at the end. The suite checks the 60% Java line coverage threshold, 90/100 Lighthouse threshold, default chat p95 below six seconds and maximum citation lookup below one second. Detailed AI generation is timed separately and can exceed six seconds. If testing stops, fix the first error above the traceback and rerun the command. Previous measurements are in the Phase 2 report.
+
+### Individual tests
+
+Start the app with `.\start.ps1` and run these optional checks from a second terminal in the project directory. Run one at a time. If you just ran another chat test, wait a minute for rate limits to reset.
+
+| Command | Checks |
+|---|---|
+| `.\.venv\Scripts\python.exe -X utf8 evaluation/flows.py` | Synthetic microphone input, five PDF downloads, refusal and Telugu draft |
+| `.\.venv\Scripts\python.exe -X utf8 evaluation/draft_matrix.py` | All five scenarios in four languages, edits, section numbers and print output |
+| `.\.venv\Scripts\python.exe -X utf8 evaluation/mobile.py` | 360 px layout, language switching, onboarding replay and audio playback |
+| `.\.venv\Scripts\python.exe -X utf8 evaluation/speech.py` | Offline WAV generation and invalid input handling |
+| `.\.venv\Scripts\python.exe -X utf8 evaluation/accessibility.py` | Lighthouse after onboarding in four languages |
+| `.\.venv\Scripts\python.exe -X utf8 evaluation/performance.py` | Citation, default chat and detailed response timings |
+
+For the 40-question evaluation, keep the historical results intact by directing new output to a local file.
+
+```powershell
+$env:NYAYA_TEST_RESULTS = ".venv/gold40-local.json"
+try { .\.venv\Scripts\python.exe -X utf8 evaluation/mc2.py }
+finally { Remove-Item Env:NYAYA_TEST_RESULTS -ErrorAction SilentlyContinue }
+```
+
+Use the full suite for the role and rate-limit demo. Running both account tests back-to-back on the same server can trigger HTTP 429. The suite separates their quotas.
+
+This builds the app, checks retrieval, starts temporary loopback servers on unused ports, runs synthetic account, role, guided draft, speech, citation, mobile, performance and Lighthouse tests, and generates a JaCoCo report. The first test run downloads the pinned JaCoCo 0.8.14 agent and CLI from Maven Central and checks the digests. Run the suite on a development database. It uses synthetic accounts and removes them, but aggregate audit events can remain. Do not run concurrent suites against one checkout.
+
+Reports are in .venv/results/coverage/index.html, .venv/results/coverage.csv, .venv/results/mc2.json, .venv/results/lighthouse.json, .venv/results/chat-*.json and .venv/performance.json. Use the [Phase 2 report](PHASE-2-REPORT.md) for the measured scope and limitations.
+
+- On first launch select a language and follow three short steps. Use Settings to replay the introduction or enable spoken replies. A device-local voice is preferred. If unavailable, the loopback server synthesizes plain text using eSpeak NG. The fallback reads up to 700 characters. The speech output is synthetic and local. Avoid playing personal details on shared devices.
+- Normal chat shows a localized reading prompt and original source excerpt. In Settings select Detailed AI explanation for slower model-generated answers. Explicit Gemini consent also enables generation. Verified answers retain the original statutory wording. Tests measure match to the source snapshot, not current applicability.
+- Use Draft complaint to choose a scenario and answer five questions. Review and edit before downloading. For Indian scripts use Print / Save as PDF, then select Save as PDF in Chrome. Nothing is filed automatically.
+- Find help covers district searches and referrals. Check displayed jurisdiction and contact details before travel. The location calculation stays on the device.
+- NYAYA_TEST_PORT overrides the test URL for the individual Python browser, speech, accuracy and performance scripts and verify.mjs. Default 8086. The suite allocates its own ports. NYAYA_DB_PASSWORD is supplied to local processes by database.ps1. Keep the encrypted project credentials under the Windows profile private. No credentials belong in a commit.
 
 ## Optional Gemini access
 

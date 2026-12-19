@@ -465,10 +465,10 @@ export function Workspace({ path }: { path: string }) {
     set(false);
     note("");
     filter("");
-    return () => window.speechSynthesis?.cancel();
   }, [path]);
+  const [voiceSession, resetVoice] = useState(0);
   const {listening,voice,processing,voiceStatus,voiceLabel}=useVoice((replyLanguage==="auto"?locale:replyLanguage.split("-")[0])+"-IN",
-    phrase=>write(previous=>[previous,phrase].filter(Boolean).join(" ").slice(0,3000)),note,path);
+    phrase=>write(previous=>[previous,phrase].filter(Boolean).join(" ").slice(0,3000)),note,path + ":" + voiceSession);
   useEffect(()=>setCloud(false),[path]);
   const page = path.split("/")[1] || "";
   const account = useAccount();
@@ -481,6 +481,9 @@ export function Workspace({ path }: { path: string }) {
   const last = useRef<HTMLDivElement>(null);
   function clearChat() {
     request.current++;
+    resetVoice(n => n + 1);
+    stopSpeaking();
+    setCloud(false);
     save(false);
     show([]);
     write("");
@@ -512,6 +515,7 @@ export function Workspace({ path }: { path: string }) {
     if (!message || busy || listening) return;
     setCloud(false);
     const seq = ++request.current;
+    const speechScope = speechVersion.current;
     wait(true);
     note("");
     try {
@@ -532,7 +536,7 @@ export function Workspace({ path }: { path: string }) {
       if(r.route.startsWith("gemini"))note("Gemini · "+t("Check sources before relying on the answer.","ఆధారాలు తనిఖీ చేయండి."));
       else if(r.route==="extract")note(t("Direct statutory text · local source","చట్టంలోని అసలు పాఠం"));
       else if(cloud)note(t("Local response · Gemini was unavailable or unnecessary.","స్థానిక సమాధానం · Gemini అవసరం లేదు లేదా అందుబాటులో లేదు."));
-      if(read) speak(r.reply.split("\n\n")[0]);
+      if(read && speechScope === speechVersion.current) speak(r.reply.split("\n\n")[0]);
       select(r.id);
       show([
         ...turns,
@@ -549,7 +553,8 @@ export function Workspace({ path }: { path: string }) {
   const matches = saved.filter((c) =>
     c.title.toLowerCase().includes(search.toLowerCase()),
   );
-  useEffect(()=>()=>stopSpeaking(),[path,locale]);
+  const speechVersion = useRef(0);
+  useEffect(()=>()=>{ speechVersion.current++; stopSpeaking(); },[path,locale,replyLanguage,read]);
   function speak(value:string){
     say(value,replyLanguage==="auto"?locale:replyLanguage.split("-")[0],()=>note(t("Speech unavailable","వాయిస్ అందుబాటులో లేదు")));
   }

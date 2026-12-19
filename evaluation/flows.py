@@ -57,6 +57,17 @@ with sync_playwright() as pw, TemporaryDirectory(dir=".venv") as folder:
     record("Microphone",message)
     assert message.input_value().startswith("Test ")
     assert not page.locator("article").count()
+    # New chat can reuse the same URL. It must release the previous microphone.
+    page.evaluate("""() => {
+        const devices = navigator.mediaDevices;
+        const get = devices.getUserMedia.bind(devices);
+        devices.getUserMedia = async opts => window.testStream = await get(opts);
+    }""")
+    click("Microphone")
+    page.get_by_text("Recording ·",exact=False).first.wait_for()
+    page.get_by_role("link",name="New chat",exact=True).click()
+    page.wait_for_function("window.testStream.getTracks().every(t => t.readyState === 'ended')")
+    expect(message).to_have_value("")
     page.get_by_role("combobox",name="Language",exact=True).select_option(label="తెలుగు")
     page.goto("http://127.0.0.1:"+os.getenv("NYAYA_TEST_PORT","8086")+"/#chat/draft")
     click("పోలీసులు ఎఫ్‌ఐఆర్ నమోదు చేయకపోతే")

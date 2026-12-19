@@ -24,6 +24,27 @@ class Model {
           @org.springframework.beans.factory.annotation.Value("${nyaya.model}") String modelName){
         this.json=json;this.legal=legal;this.modelName=modelName;
     }
+    private URI chatEndpoint(){
+        int port=Integer.parseInt(System.getenv().getOrDefault("NYAYA_CHAT_PORT","11434"));
+        return URI.create("http://127.0.0.1:"+port+"/api/chat");
+    }
+
+    // Load weights once at startup, without any prompts or citizen data.
+    @jakarta.annotation.PostConstruct
+    void preload(){
+        if("0".equals(System.getenv("NYAYA_PRELOAD")))return;
+        try{
+            var body=Map.of("model",modelName,"messages",List.of(),"stream",false,
+                "keep_alive","30m","options",Map.of("num_ctx",4096));
+            var request=HttpRequest.newBuilder(chatEndpoint()).timeout(Duration.ofSeconds(25))
+                .header("Content-Type","application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))).build();
+            if(client.send(request,HttpResponse.BodyHandlers.discarding()).statusCode()==200)return;
+        }catch(InterruptedException e){Thread.currentThread().interrupt();}
+        catch(java.io.IOException ignored){}
+        System.err.println("Local model preload unavailable. Detailed chat will retry on demand.");
+    }
+
     // Coalesce a first-turn source preview and chat lookup. No answer or raw query is cached.
     private com.fasterxml.jackson.databind.JsonNode lastHits;
     private byte[] key;
@@ -43,10 +64,24 @@ class Model {
     // Skip examples only when a later numbered provision clearly terminates them.
     // Do not discard intervening exceptions or provisos.
     static String compact(String body,String question){
+        return compact(body,question,true);
+    }
+    private static String compact(String body,String question,boolean firstTurn){
         if(body.length()<900)return body;
         String rule=body;
         if(!question.matches("(?is).*(illustrat|example|ఉదాహరణ|udaharan).*")){
             rule=rule.replaceAll("(?s)\\s+Illustrations?\\.?\\s+\\(a\\)(?:(?![Ee]xception|[Pp]rovided).)*?(?=\\s+\\([2-9]\\) [A-Z])"," ");
+        }
+        // For a named definition, skip subsequent penalty-only subsections.
+        // Retain the entire rule for exceptions, mixed queries and follow-ups.
+        var definition=Pattern.compile("(?i)^\\d+\\. ([a-z ]+)\\.—\\(1\\) ").matcher(rule);
+        if(firstTurn && definition.find() && !AnswerCheck.ASKED.matcher(question).find()
+                && question.strip().toLowerCase(Locale.ROOT).endsWith("what is "+definition.group(1).toLowerCase(Locale.ROOT)+"?")
+                && !rule.matches("(?is).*(exception|provided|unless|notwithstanding|explanation|illustration|subject to).*")){
+            String[] parts=rule.split("(?<=\\.)\\s+(?=\\(\\d+\\) )");
+            if(parts.length>1 && Arrays.stream(parts).skip(1).allMatch(p->
+                    p.matches("(?s)^\\(\\d+\\) Whoever,? [^.]*shall be punished [^.]*\\.( Of [a-z ]+)?$")))
+                return parts[0];
         }
         // In a long definition list select the named definition and its subclauses.
         if(rule.length()>8000 && rule.contains("unless the context otherwise requires")){
@@ -124,7 +159,7 @@ class Model {
                 var check=legal.call("verify_citation",Map.of("code",code,"excerpt",body));
                 if(!check.path("matches").asBoolean())throw App.error(503,"Source text mismatch. Reindex required.");
                 // Use a verbatim portion and omit unrelated illustrative stories.
-                String rule=compact(body,question);
+                String rule=compact(body,question,history.isEmpty());
                 evidence.append("\n").append(code).append(": ").append(rule).append("\n");
                 sources.append("\n").append(code).append(" · ").append(hit.path("title").asText())
                     .append(" · PDF p. ").append(hit.path("page").asInt()).append("\n").append(check.path("url").asText());
@@ -151,13 +186,28 @@ class Model {
             var messages=new ArrayList<Map<String,Object>>();
             var generationLanguage=lang==ReplyLanguage.ROMAN?ReplyLanguage.TE:lang;
             String prompt="""
-                %s Use only the statutory text below. Give a single brief answer (under 25 words) preserving conditions and exceptions. If unclear, say so. Never add names, facts, citations or links.
+                %s Use only the statutory text below. Give a single brief answer (around 12 words) preserving conditions and exceptions. If unclear, say so. Never add names, facts, citations or links.
                 """.formatted(generationLanguage.prompt);
             if(generationLanguage==ReplyLanguage.TE){
                 prompt+=" Translate faithfully into natural Telugu. Keep negatives, the responsible party, jurisdiction and exceptions. ";
                 if(shortRule)prompt="Translate this legal text into clear Telugu. Output only the translation, omit numbering and heading. ";
                 if(source.contains("equality before the law"))
                     prompt+="Glossary: equality before law = చట్టం ముందు సమానత్వం; equal protection = సమాన రక్షణ; shall not deny = నిరాకరించకూడదు; State = ప్రభుత్వం; territory of India = భారతదేశ పరిధి.";
+            }
+            if(shortRule && !cloud && !source.contains("equality before the law")){
+                String language=switch(generationLanguage){
+                    case HI -> "Hindi"; case TA -> "Tamil"; case TE -> "Telugu"; default -> "English";
+                };
+                // Keep the full rule alongside the generated takeaway. A glossary
+                // helps prevent "free" being translated as freedom or optionality.
+                String term=source.contains("free and compulsory education") ? switch(generationLanguage){
+                    case HI -> "मुफ्त अनिवार्य शिक्षा";
+                    case TA -> "இலவச கட்டாயக் கல்வி";
+                    case TE -> "ఉచిత నిర్బంధ విద్య";
+                    default -> "";
+                } : "";
+                prompt="Summarize in 6 "+language+" words. Use digits, a dash for ranges"+
+                    (term.isEmpty()?". Preserve negatives and conditions.":", and "+term+".");
             }
             messages.add(Map.of("role","system","content",shortRule?prompt:prompt+"\nStatutory extracts:\n"+evidence));
             int start=history.size(),remaining=1400;
@@ -178,16 +228,17 @@ class Model {
                 catch(java.io.IOException unavailable){ /* Fall back locally without logging user data. */ }
             }
             boolean fromCloud=!answer.isBlank();
-            boolean truncated=false;
+            boolean truncated=false, reused=false;
             if(!fromCloud){
                 // Keep retrieval and urgent responses independent of the single GPU.
                 acquired=slot.tryAcquire(120,java.util.concurrent.TimeUnit.SECONDS);
                 if(!acquired)return new Result(lang.unverified()+sources,"reference",lang.tag);
                 if(shortRule)answer=translations.getOrDefault(generationLanguage.tag+source,"");
+                reused=!answer.isEmpty();
                 if(answer.isEmpty()){
-                    var body=Map.of("model",modelName,"stream",false,"think",false,"messages",messages,"keep_alive","15m",
+                    var body=Map.of("model",modelName,"stream",false,"think",false,"messages",messages,"keep_alive","30m",
                         "options",Map.of("temperature",0,"seed",42,"num_ctx",4096,"num_predict",128));
-                    var request=HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+Integer.parseInt(System.getenv().getOrDefault("NYAYA_CHAT_PORT","11434"))+"/api/chat"))
+                    var request=HttpRequest.newBuilder(chatEndpoint())
                         .timeout(Duration.ofSeconds(210)).header("Content-Type","application/json")
                         .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))).build();
                     try{
@@ -217,13 +268,14 @@ class Model {
             if(Pattern.compile("(?i)https?://|www\\.|(?:section|article|sec\\.|§)\\s*\\d|₹").matcher(withoutReference).find()
                     || truncated)
                 return new Result(lang.unverified()+sources,"reference",lang.tag);
+            if(shortRule && !fromCloud)sources.insert(0,"\n\n"+source);
             if(shortRule && !fromCloud)translations.put(generationLanguage.tag+source,answer);
             if(lang==ReplyLanguage.ROMAN){
                 answer=TeluguLatin.convert(answer);
                 if(ReplyLanguage.TELUGU.matcher(answer).find())return new Result(lang.unverified()+sources,"reference",lang.tag);
-                return new Result(answer+sources,fromCloud?"gemini-transliterated":"model-transliterated",lang.tag);
+                return new Result(answer+sources,fromCloud?"gemini-transliterated":reused?"cached-transliterated":"model-transliterated",lang.tag);
             }
-            return new Result(answer+sources,fromCloud?"gemini":"model",lang.tag);
+            return new Result(answer+sources,fromCloud?"gemini":reused?"cached-translation":"model",lang.tag);
         }catch(org.springframework.web.server.ResponseStatusException e){
             throw e;
         }catch(Exception e){

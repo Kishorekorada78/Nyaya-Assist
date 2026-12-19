@@ -138,7 +138,13 @@ For a fresh checkout, the full setup command above installs the voice, OCR and b
 .\test-all.ps1
 ```
 
-Look for **PASS suite** and a coverage percentage at the end. The suite checks the 60% Java line coverage threshold, 90/100 Lighthouse threshold, default chat p95 below six seconds and maximum citation lookup below one second. Detailed AI generation is timed separately and can exceed six seconds. If testing stops, fix the first error above the traceback and rerun the command. Previous measurements are in the Phase 2 report.
+Look for **PASS suite** and a coverage percentage at the end. The suite checks the 60% Java line coverage threshold, 90/100 Lighthouse threshold, default chat p95 below six seconds and maximum citation lookup below one second. The suite also enforces p95 below six seconds for fresh local generation in both the multilingual and English scenario samples. It rejects fallback replies and reports translation reuse separately. If testing stops, fix the first error above the traceback and rerun the command. Previous measurements are in the Phase 2 report.
+
+### Measuring detailed responses
+
+Start Ollama before the backend. The backend preloads the configured local model (default `qwen3.5:4b`) without a user prompt. This can add up to 25 seconds to startup. The model stays resident for up to 30 minutes after use, subject to available memory. Set `$env:NYAYA_PRELOAD='0'` before startup to skip preloading. The first generation after eviction can take longer. Use `ollama ps` to check which model is loaded.
+
+For a standalone benchmark, restart the backend before each run to clear the in-memory translation cache. Leave the laptop plugged in and avoid other inference jobs. Run the performance command below before opening any detailed chats. The full suite starts an isolated backend automatically. Timings include local HTTP, retrieval and the complete JSON reply. Startup, speech playback and browser rendering are separate. See [Phase 2 results](PHASE-2-REPORT.md) and the per-request results in `.venv/performance.json`. A failed timing threshold means the measured laptop missed the target. Check model availability, CPU load and memory before rerunning.
 
 ### Individual tests
 
@@ -168,7 +174,7 @@ This builds the app, checks retrieval, starts temporary loopback servers on unus
 Reports are in .venv/results/coverage/index.html, .venv/results/coverage.csv, .venv/results/mc2.json, .venv/results/lighthouse.json, .venv/results/chat-*.json and .venv/performance.json. Use the [Phase 2 report](PHASE-2-REPORT.md) for the measured scope and limitations.
 
 - On first launch select a language and follow three short steps. Use Settings to replay the introduction or enable spoken replies. A device-local voice is preferred. If unavailable, the loopback server synthesizes plain text using eSpeak NG. The fallback reads up to 700 characters. The speech output is synthetic and local. Avoid playing personal details on shared devices.
-- Normal chat shows a localized reading prompt and original source excerpt. In Settings select Detailed AI explanation for slower model-generated answers. Explicit Gemini consent also enables generation. Verified answers retain the original statutory wording. Tests measure match to the source snapshot, not current applicability.
+- Normal chat shows a localized reading prompt and original source excerpt. In Settings select Detailed AI explanation for model-generated answers. Explicit Gemini consent also enables generation. Verified answers retain the original statutory wording. Tests measure match to the source snapshot, not current applicability.
 - Use Draft complaint to choose a scenario and answer five questions. Review and edit before downloading. For Indian scripts use Print / Save as PDF, then select Save as PDF in Chrome. Nothing is filed automatically.
 - Find help covers district searches and referrals. Check displayed jurisdiction and contact details before travel. The location calculation stays on the device.
 - NYAYA_TEST_PORT overrides the test URL for the individual Python browser, speech, accuracy and performance scripts and verify.mjs. Default 8086. The suite allocates its own ports. NYAYA_DB_PASSWORD is supplied to local processes by database.ps1. Keep the encrypted project credentials under the Windows profile private. No credentials belong in a commit.
@@ -179,7 +185,7 @@ Ollama remains the default. To enable the per-message Gemini checkbox, set GEMIN
 
 The checkbox resets on send. A cloud request includes the current question and retrieved public text, or only the public provision for direct translation. Previous messages are excluded. Avoid personal information. Transport failures fall back to Ollama. A source-only response can be returned if generation times out or fails validation. Verified answers and emergency routing stay local.
 
-Short direct lookups can return the English source immediately. The server caches up to 64 short public provision translations in memory so Roman Telugu can reuse them. Dictation records up to 60 seconds in the browser and transcribes locally with Whisper. The app passes PCM audio in memory and does not save recordings. Transcript text is editable before submission. For fresh installations run these commands from the repository root.
+Short direct lookups can return the English source immediately. For short local provision summaries in Indian languages, the original text follows the generated takeaway so you can check conditions and exceptions. The server caches up to 64 short public provision summaries in memory so Roman Telugu can reuse them. Dictation records up to 60 seconds in the browser and transcribes locally with Whisper. The app passes PCM audio in memory and does not save recordings. Transcript text is editable before submission. New chat stops dictation and playback and resets cloud consent. For fresh installations run these commands from the repository root.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install faster-whisper==1.2.1

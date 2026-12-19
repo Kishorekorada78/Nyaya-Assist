@@ -13,18 +13,28 @@ def summary(rows):
     return dict(n=len(times),p95_ms=times[math.ceil(.95*len(times))-1],max_ms=max(times),samples=rows)
 cases=[line.split('|')[:2] for line in Path('evaluation/gold40.psv').read_text('utf-8-sig').splitlines()]
 report={}
-for mode in ['citation','chat','detailed']:
+# Keep the original four requests comparable. Roman Telugu can reuse Telugu.
+translations=[("COI-21A","Article 21A",lang) for lang in ("hi","ta","te","te-Latn")]
+standard=[(code,q,"en") for code,q in cases]
+for mode,inputs in [("citation",standard),("chat",standard),("detailed",translations),
+                    ("scenarios",standard[:3])]:
     rows=[]
-    for code,question in (cases if mode!='detailed' else [('COI-21A','Article 21A')]*4):
-        if mode=='citation':
-            data,ms=request('laws/'+code)
-            assert data['code']==code and data['text']
+    for code,question,language in inputs:
+        if mode=="citation":
+            data,ms=request("laws/"+code)
+            assert data["code"]==code and data["text"]
         else:
-            language=['hi','ta','te','te-Latn'][len(rows)] if mode=='detailed' else 'en'
-            data,ms=request('chat',dict(message=question,language=language,detailed=mode=='detailed',save=False))
-            assert code in data['reply'],(code,data['route'])
-        rows.append(dict(code=code,ms=ms,route=data.get('route','lookup')))
+            data,ms=request("chat",dict(message=question,language=language,detailed=mode!="chat",save=False))
+            assert code in data["reply"],(code,data["route"])
+        rows.append(dict(code=code,language=language,ms=ms,route=data.get("route","lookup")))
     report[mode]=summary(rows)
-    print(mode,len(rows),'p95 (ms)',report[mode]['p95_ms'],'max',report[mode]['max_ms'],flush=True)
-    Path('.venv/performance.json').write_text(json.dumps(report,indent=2))
-assert report['citation']['max_ms']<1000 and report['chat']['p95_ms']<6000
+    print(mode,len(rows),"p95 (ms)",report[mode]["p95_ms"],"max",report[mode]["max_ms"],flush=True)
+    Path(".venv/performance.json").write_text(json.dumps(report,indent=2))
+assert report["citation"]["max_ms"]<1000 and report["chat"]["p95_ms"]<6000
+for mode in ("detailed","scenarios"):
+    samples=report[mode]["samples"]
+    fresh=[r for r in samples if r["route"] in ("model","model-transliterated")]
+    print(mode,"fresh generations",len(fresh),"of",len(samples),flush=True)
+    assert all(r in fresh or (r["language"]=="te-Latn" and r["route"]=="cached-transliterated")
+               for r in samples), "Expected local generation. Restart the backend to clear translations and check Ollama."
+    assert summary(fresh)["p95_ms"]<6000, f"{mode} generation exceeded the 6 s p95 target"

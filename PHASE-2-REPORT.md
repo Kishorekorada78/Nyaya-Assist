@@ -1,16 +1,18 @@
 # Nyaya Assist Phase 2 verification
 
-Windows local build based on 2cfae01 · 19 December 2026 · synthetic scenarios
+Windows local build based on 6eab699 · 19 December 2026 · synthetic scenarios
 
 ## Scope and evidence
 
-This report covers the local checkout, including uncommitted changes. All server tests ran against a loopback application with PostgreSQL 19, pgvector, Ollama and the rebuilt index. Synthetic cases were used in place of real citizens' information. The automated tests assess software behavior and agreement with this source snapshot. They do not establish current legal accuracy, individual eligibility, professional review, translation quality or production readiness.
+This report covers the Phase 2 performance and microphone fixes. All server tests ran against a loopback application with PostgreSQL 19, pgvector, Ollama and the rebuilt index. Synthetic cases were used in place of real citizens' information. The automated tests assess software behavior and agreement with this source snapshot. They do not establish current legal accuracy, individual eligibility, professional review, translation quality or production readiness.
 
 ## R1 · Guided drafts
 
 - Police refusing an FIR, unpaid wages, consumer fraud, domestic violence and tenant eviction each collected five answers, preserved edits and included a section reference. All five English downloads passed PDF text checks. The FIR test used synthesized English speech through a virtual Chrome microphone and verified the transcribed words in the PDF.
 - A separate draft matrix covered all 20 scenario and interface-language combinations. Each Chrome print PDF contained the test edit and expected section number. Chrome Print / Save as PDF handles non-Latin text. Native-script shaping and audio intelligibility still require human inspection.
 - Drafts are for review. No complaint is transmitted to an authority. The document tests check that the template includes the expected section identifier. They do not certify that a particular filing is appropriate.
+
+The browser regression test starts a second recording and selects New chat on the same route. It verifies that every microphone track ends and the composer is empty. Navigation also invalidates pending speech, and clearing a conversation stops audio and resets cloud consent.
 
 ## R2 · Verified answers
 
@@ -34,27 +36,32 @@ Citizen, volunteer and administrator workflows passed. Tests checked anonymous a
 
 ## Performance and acceptance limits
 
-The local acceptance run was interrupted during mobile testing. The accessibility stage was restarted from the beginning. JaCoCo combined that stage with the five completed stages from the same Java build. All six stages passed across the resumed run. The one-command runner has not been verified from start to finish without an interruption.
+The final one-command run of `.\test-all.ps1` completed all six stages without interruption. It included the new microphone regression and both detailed performance checks.
 
 | Measure | Result | Target |
 |---|---:|---:|
-| Spring backend line coverage across 17 analyzed classes | 448/562 (79.72%) | 60% |
+| Spring backend line coverage across 17 analyzed classes | 479/597 (80.23%) | 60% |
 | Lighthouse accessibility on first visit | 100/100 | 90 |
 | Lighthouse accessibility after onboarding, English, Telugu, Hindi and Tamil chat | 100/100 each | 90 |
 
 Coverage is for Java backend lines only. Lighthouse evaluated the chat page, while the 48 mobile checks measured layout across the wider interface. The results do not establish screen-reader usability on every screen.
 
-Local evidence includes [coverage](.venv/results/coverage/index.html), [timings](.venv/performance.json), [gold-set results](.venv/results/mc2.json), [first-visit Lighthouse](.venv/results/lighthouse.json), [first run](acceptance.log) and [resumed checks](resumed-tests.log). These generated files stay on the test laptop.
+[Per-request benchmark results](evaluation/phase2-performance.json) include section identifiers, languages, routes and timings. The suite writes the other machine-local evidence to `.venv/results` (coverage, Lighthouse and gold-set checks).
 
-The benchmark used consecutive HTTP requests on the same Windows laptop. It timed each request through the JSON response, checked the expected citation, and used the nearest-rank 95th percentile. It includes the first request after server readiness. It excludes application startup, rendering, voice playback and concurrent-user load.
+The benchmark ran consecutive HTTP requests on a Windows laptop with an Intel Core 5 120U CPU and local Qwen 3.5 4B. It measured through the complete JSON response and checked each expected citation. The nearest-rank p95 includes the first request after server readiness. Startup, browser rendering, speech playback and concurrent users are outside these timings.
 
 | Mode | Samples | p95 | Slowest | Target |
 |---|---:|---:|---:|---|
-| Citation lookup | 40 | 133.22 ms | 699.23 ms | All below 1 second |
-| Default chat with reading guide and original text | 40 | 383.43 ms | 490.30 ms | Below 6 seconds |
-| Optional detailed AI explanation | 4 | 8,077.56 ms | 8,077.56 ms | Exceeded 6 seconds |
+| Citation lookup | 40 | 56.48 ms | 145.33 ms | All below 1 second |
+| Default chat with reading guide and original text | 40 | 331.34 ms | 982.88 ms | Below 6 seconds |
+| Detailed multilingual lookup | 4 | 2,815.24 ms | 2,815.24 ms | Below 6 seconds |
+| Detailed English scenarios | 3 | 5,095.24 ms | 5,095.24 ms | Below 6 seconds |
 
-The default chat mode changed to return retrieved text with a short reading guide. Five common provisions have tailored prompts. Other provisions use a general caution. The default speed result measures this retrieval path. Detailed AI mode remains available in Settings. Its four timings used Article 21A in Hindi, Tamil, Telugu and Roman Telugu. The last can reuse the Telugu translation. Two of the four requests exceeded six seconds. More diverse samples and a separate concurrent-user benchmark are needed before claiming a general model latency guarantee.
+The earlier four-request Article 21A run recorded 15,606.05 ms p95. This run measured Hindi at 2,815.24 ms, Tamil at 2,799.31 ms and Telugu at 2,560.20 ms. Roman Telugu reused the Telugu summary and took 61.31 ms. Excluding reuse leaves the same 2,815.24 ms p95. The three additional English questions covered theft, snatching and extortion. All three used fresh local generation. The benchmark rejects reference-only fallbacks and checks fresh generation separately. With only six fresh samples, the combined p95 is the slowest result, 5,095.24 ms.
+
+The backend now preloads weights at startup and requests 30 minutes of residency. A short direct provision lookup returns a concise generated takeaway alongside the original text. The prompt uses a glossary for the education phrase in the multilingual sample. This changes the response format from the earlier translation test. For a direct definition request the backend can omit later penalty subsections from model input when they match a narrow pattern. The additional Java checks cover this selection, mixed questions and exceptions.
+
+These results cover a warm model on this laptop. They do not establish performance for cold loads, longer conversations, arbitrary languages or concurrent users. Generated explanations still need human review.
 
 ## Reproduce
 

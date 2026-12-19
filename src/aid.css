@@ -1,0 +1,64 @@
+.aid,
+.office {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.aid h3 {
+  font-weight: 700;
+  font-size: 1.25rem;
+  margin-top: 12px;
+}
+.hotlines,
+.aid-search,
+.office div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hotlines a,
+.office {
+  padding: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: white;
+}
+.hotlines a {
+  flex: 1 1 125px;
+  font-size: 0.9rem;
+}
+.hotlines strong,
+.office a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--green);
+}
+.hotlines strong {
+  display: flex;
+  font-size: 1.25rem;
+  margin-top: 6px;
+}
+.aid-search label {
+  flex: 1 1 230px;
+  min-width: 0;
+}
+.office {
+  gap: 6px;
+}
+.office a,
+.aid small a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-right: 6px;
+}
+.office small,
+.aid > small {
+  color: #496367;
+}
+.office a {
+  min-height: 40px;
+  max-width: 100%;
+}

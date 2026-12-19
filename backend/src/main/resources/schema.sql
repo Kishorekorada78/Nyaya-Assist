@@ -15,10 +15,3 @@ create table if not exists messages(
  role text not null check(role in ('user','assistant')),content text not null
 );
 create index if not exists chat_messages on messages(chat,id);
-
-alter table accounts add column if not exists role text not null default 'citizen'
- check (role in ('citizen','volunteer','admin'));
-create table if not exists audit_log(
- id bigserial primary key, occurred timestamptz not null default now(),
- actor bigint not null, actor_role text not null, action text not null
-);

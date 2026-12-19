@@ -90,7 +90,6 @@ function Home({ route }: { route: string }) {
     [open, set] = useState(false);
   const account = useAccount();
   const nav = [
-    ["chat/help","Find help","సహాయం"],
     ["home", "Home", "హోమ్"],
     ["how", "How it works", "ఎలా పనిచేస్తుంది"],
     ["about", "About", "మా గురించి"],
@@ -112,7 +111,7 @@ function Home({ route }: { route: string }) {
               </a>
             ))}
             <a className="mobile" href={account.id ? "#chat" : "#login"}>
-              {account.role || t("Log in", "లాగిన్")}
+              {account.name || t("Log in", "లాగిన్")}
             </a>
             <a className="mobile" href={account.id ? "#chat" : "#register"}>
               {account.id
@@ -123,7 +122,7 @@ function Home({ route }: { route: string }) {
           <div className="actions">
             <Lang />
             <a className="login" href={account.id ? "#chat" : "#login"}>
-              {account.role || t("Log in", "లాగిన్")}
+              {account.name || t("Log in", "లాగిన్")}
             </a>
             <a className="btn small" href={account.id ? "#chat" : "#register"}>
               {account.id

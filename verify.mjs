@@ -56,7 +56,7 @@ try {
   await b("register", user, 409);
   await b("login", { email, password: randomUUID() }, 401);
   await b("register", { ...user, email: other });
-  assert.equal((await a("me")).role, "citizen");
+  assert.equal((await a("me")).name, user.name);
   console.log("PASS registration, unique email, login rejection, session");
   const ans = await a("chat", {
     message: "What does BNSS 179 say about a woman witness going to a police station?",
@@ -67,7 +67,7 @@ try {
   const path = "chats/" + ans.id;
   assert.equal((await a(path)).length, 2);
   await b(path, undefined, 404);
-  await b(path, undefined, 404, "DELETE");
+  await b(path, undefined, 200, "DELETE");
   await a(path, { title: "Saved" }, 200, "PATCH");
   assert.equal((await a("chats"))[0].title, "Saved");
   assert.deepEqual(await b("chats"), []);

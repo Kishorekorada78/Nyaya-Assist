@@ -1,5 +1,4 @@
-import {Aid, Activity} from "./Aid";
-import { useVoice } from "./useVoice";
+﻿import { useVoice } from "./useVoice";
 import { Guide, Verified } from "./Guide";
 import { useState, useEffect, useRef } from "react";
 import { api, useAccount, type Chat, type Turn } from "./api";
@@ -19,6 +18,7 @@ import {
   Landmark,
   FilePenLine,
   MapPin,
+  Phone,
   Scale,
   Languages,
   Search,
@@ -120,6 +120,7 @@ export function Auth({ path }: { path: string }) {
             wait(true);
             try {
               const r = await api<{ recovery?: string }>(path, {
+                name: d.get("name"),
                 email: d.get("email"),
                 password: d.get("password"),
                 remember: d.has("remember"),
@@ -149,6 +150,22 @@ export function Auth({ path }: { path: string }) {
                     "మీ ఖాతాలోకి లాగిన్ అవ్వండి.",
                   )}
           </p>
+          {reg && (
+            <label>
+              {t("Full name", "పూర్తి పేరు")}
+              <span className="field">
+                <UserRound />
+                <input
+                  required
+                  pattern=".*[^ ].*"
+                  name="name"
+                  maxLength={100}
+                  autoComplete="name"
+                  placeholder={t("Your full name", "మీ పూర్తి పేరు")}
+                />
+              </span>
+            </label>
+          )}
           <label>
             {t("Email address", "ఇమెయిల్")}
             <span className="field">
@@ -473,7 +490,6 @@ export function Workspace({ path }: { path: string }) {
   const last = useRef<HTMLDivElement>(null);
   function clearChat() {
     request.current++;
-    save(false);
     show([]);
     write("");
     select(undefined);
@@ -554,10 +570,6 @@ export function Workspace({ path }: { path: string }) {
       name: t("Draft complaint", "ఫిర్యాదు రాయండి"),
     },
     { id: "help", icon: MapPin, name: t("Find help", "సహాయం") },
-    ...(account.role==="admin" || account.role==="volunteer" ? [
-      {id:"activity",icon:ShieldCheck,name:t("Activity","కార్యకలాపాలు")}
-    ] : []),
-    ...(account.role==="admin" ? [{id:"audit",icon:History,name:t("Audit log","ఆడిట్ లాగ్")}] : []),
     { id: "settings", icon: Settings, name: t("Settings", "సెట్టింగులు") },
   ];
   const title = menu.find((x) => x.id === page)?.name;
@@ -632,7 +644,7 @@ export function Workspace({ path }: { path: string }) {
           </button>
           <span className="flex gap-2 items-center">
             <ShieldCheck size={18} />
-            {account.role ? account.role+" #"+account.id : t("Guest session", "అతిథి")}
+            {account.name || t("Guest session", "అతిథి")}
           </span>
           <Lang />
         </div>
@@ -773,9 +785,55 @@ export function Workspace({ path }: { path: string }) {
                 </a>
               ))}
             </>
-          ) : page === "help" ? <Aid/>
-            : page === "activity" || page === "audit" ? (
-              <Activity admin={page === "audit"}/>
+          ) : page === "help" ? (
+            <>
+              <a className="item" href="tel:112">
+                <Phone />
+                {t("Emergency", "అత్యవసరం")} · 112
+              </a>
+              <a className="item" href="tel:15100">
+                <Phone />
+                {t("Legal aid", "న్యాయ సహాయం")} · 15100
+              </a>
+              <a
+                className="item"
+                href="https://telangana.nalsa.gov.in/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t("Telangana legal services", "తెలంగాణ న్యాయ సేవలు")} ↗
+              </a>
+              <label>
+                {t(
+                  "Find a nearby office on OpenStreetMap",
+                  "దగ్గరలోని కార్యాలయం వెతకండి",
+                )}
+                <span className="field">
+                  <MapPin />
+                  <input
+                    value={search}
+                    placeholder={t("City or district", "నగరం లేదా జిల్లా")}
+                    onChange={(e) => filter(e.target.value)}
+                  />
+                </span>
+              </label>
+              {["Police station", "District Legal Services Authority"].map(
+                (q, i) => (
+                  <a
+                    key={q}
+                    className="item"
+                    href={
+                      "https://www.openstreetmap.org/search?query=" +
+                      encodeURIComponent(q + " " + search + " India")
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {t(q, i ? "జిల్లా న్యాయ సేవల సంస్థ" : "పోలీస్ స్టేషన్")} ↗
+                  </a>
+                ),
+              )}
+            </>
           ) : page === "draft" ? <Guide draft={draft} edit={edit}/> : page === "verified" ? <Verified/> : (
             <div className="chat">
               {turns.length === 0 && (

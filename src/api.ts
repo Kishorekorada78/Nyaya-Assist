@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 window.addEventListener("storage", (event) => {
   if (event.key === "sessionChange") location.reload();
 });
-export type Account = { id?: number; role?: "citizen" | "volunteer" | "admin" };
+export type Account = { id?: number; name?: string };
 export type Turn = { role: "assistant" | "user"; content: string };
 export type Chat = { id: string; title: string };
 export async function api<T>(

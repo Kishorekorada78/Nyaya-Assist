@@ -125,6 +125,14 @@ def search_laws(query: str) -> str:
         for label in labels:
             act,n=label.lower().split('-')
             q+=' '+DOCS[act]['sections'].get(n.upper(),'').casefold()
+    # Procedural questions take priority over the underlying offence.
+    if not section and not scope:
+        if 'fir' in words and re.search(r"refus|reject|won.t|wouldn.t|not (?:register|record|tak)|teesukov|tiskov|cheyatle|తీసుకోవ|చేయలే|నిరాకర",query,re.I):
+            return exact_result("BNSS-173")
+        if words & {'refund','defective','faulty'} and re.search(r'complain|where to file|how to file',q):
+            return json.dumps([take("CPA-35"),take("CPA-39")])
+        if 'stolen' in words and re.search(r'what (?:can|should|do)|report|ఏం చేయ|ఏమి చేయ|emi cheya',query,re.I):
+            return json.dumps([take("BNSS-173"),take("BNS-303")])
     if scope is None and not labels and words&{'consumer','refund','defective','warranty','ecommerce'}:scope='cpa'
     if scope is None and not labels and words&{'fundamental','constitutional','equality','liberty','preamble','education'} and not state:scope='coi'
     if scope is None and not state and words&{'ipc','crpc','gst','copyright','tenancy','landlord','tax','divorce'}:return '[]'

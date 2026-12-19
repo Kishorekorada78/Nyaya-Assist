@@ -32,14 +32,14 @@ Ollama remains the default. To enable the per-message Gemini checkbox, set GEMIN
 
 The checkbox resets on send. A cloud request includes the current question and retrieved public text, or only the public provision for direct translation. Previous messages are excluded. Avoid personal information. Transport failures fall back to Ollama. A source-only response can be returned if generation times out or fails validation. Verified answers and emergency routing stay local.
 
-Short direct lookups can return the English source immediately. The server caches up to 64 short public provision translations in memory so Roman Telugu can reuse them. Dictation records up to 60 seconds in the browser and transcribes locally with Whisper. The app passes PCM audio in memory and does not save recordings. Transcript text is editable before submission. For fresh installations run these commands from the repository root.
+Short direct lookups can return the English source immediately. The server caches up to 64 short public provision translations in memory so Roman Telugu can reuse them. Dictation records up to 60 seconds in the browser and uses local Whisper Small for English and IndicConformer for Telugu when installed. The app passes PCM audio in memory and does not save recordings. Transcript text is editable before submission. For fresh installations run these commands from the repository root.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install faster-whisper==1.2.1
 .\.venv\Scripts\python.exe -c "from huggingface_hub import snapshot_download; snapshot_download('Systran/faster-whisper-small', local_dir='.venv/whisper-small', allow_patterns=['config.json','tokenizer.json','vocabulary.txt','model.bin'])"
 ```
 
-Use Chrome on localhost, allow microphone access and click Stop when finished. The draft form also accepts short audio files when recording is blocked.
+Use Chrome on localhost and select **Speak in** independently of **Reply in**. Allow microphone access and wait for the recording indicator. Chrome sends short 16 kHz audio previews to the local speech worker, which Spring Boot preloads at startup. Previews may change. Stop runs a second pass on the full recording. Check names, figures and dates before sending. Browsers without the audio worklet fall back to recording until Stop. Optional **Read replies aloud** uses browser speech synthesis and depends on installed voices. Run `.venv\Scripts\python.exe -X utf8 evaluation/live_voice.py` against the running app to test interim and final recognition with a synthetic Chrome microphone. The draft form also accepts short audio files when recording is blocked.
 
 The regression test in evaluation/ProviderTest.java uses a temporary loopback server and a simulated Gemini method. With the local Windows runtime already extracted, run in a separate PowerShell session.
 
@@ -51,3 +51,11 @@ java -ea -cp "$cp;.venv/check" nyaya.ProviderTest
 ```
 
 Use JDK 22 for this local runtime. The test does not require an API key.
+
+### Telugu speech recognition
+
+Run `.venv\Scripts\python.exe tools\install_telugu.py` from the project root after installing faster-whisper. Python 3.11+ and ONNX Runtime are required. This verifies or downloads about 493 MB under `.venv/indic-te`. Select Telugu under **Speak in**. Without those files the worker uses Whisper with repetition filtering. Speech recognition stays local. Confirm the transcript, especially names and numbers. The draft language can be selected separately at the final question.
+
+Recognition uses AI4Bharat’s [Telugu IndicConformer](https://huggingface.co/ai4bharat/indicconformer_stt_te_hybrid_ctc_rnnt_large), via [trysem’s CTC ONNX export](https://huggingface.co/trysem/indicconformer-120m-onnx/tree/2ac405dd8149db2f0fe3ee5354163e85a15f09af/te) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Weights are unchanged. The local NumPy frontend implements the export’s documented spectral features and CTC decoding.
+
+To test, pass three mono 16 kHz WAV files to `evaluation/telugu_voice.py` in order, containing “నా సైకిల్ నిన్న దొంగతనానికి గురైంది”, “నేను విశాఖపట్నంలో నివసిస్తున్నాను” and “పోలీసులు నా ఫిర్యాదు తీసుకోలేదు”. This requires Chrome, Playwright and the local app.

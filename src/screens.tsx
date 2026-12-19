@@ -1,5 +1,7 @@
 import {Aid, Activity} from "./Aid";
+﻿import { PlaceSuggestions } from "./PlaceSuggestions";
 import { useVoice } from "./useVoice";
+import type { Filing } from "./FilingSteps";
 import { Guide, Verified } from "./Guide";
 import { useState, useEffect, useRef } from "react";
 import { api, useAccount, type Chat, type Turn } from "./api";
@@ -397,7 +399,136 @@ function Library() {
     </>
   );
 }
-function Answer({ content }: { content: string }) {
+function AdviceSection({block,te}:{block:string;te:boolean}){
+  const [copied,setCopied]=useState(false);
+  const [title,...lines]=block.split("\n");
+  const phrase=lines[0]?.startsWith("“");
+  return <section className={phrase?"phrase":""}>
+    <strong>{title}</strong>
+    {lines.map((line,i)=><p className="mt-2" key={i}>{line}</p>)}
+    {phrase && <button onClick={async e=>{
+      const paragraph=e.currentTarget.parentElement?.querySelector("p");
+      try { await navigator.clipboard.writeText(lines[0].slice(1,-1)); setCopied(true); }
+      catch { if(paragraph)window.getSelection()?.selectAllChildren(paragraph); }
+    }}>{copied?(te?"కాపీ అయింది":"Copied"):(te?"కాపీ చేయండి":"Copy wording")}</button>}
+  </section>
+}
+function FollowUps({turn,ask,disabled}:{turn:Turn;ask:(value:string)=>void;disabled:boolean}){
+  const blocks=turn.content.split("\n\n");
+  const campus=turn.route==="campus";
+  const te=turn.language==="te" || turn.content.startsWith("1. ఏం");
+  const roman=turn.language==="te-Latn";
+  const local=(en:string,tel:string,lat:string)=>roman?lat:te?tel:en;
+  const last=blocks.at(-1) || "";
+  if(!campus && !/^1\. (What to do|ఏం చేయాలి|Em cheyaali)\n/.test(turn.content))return null;
+  const question=campus?last.split("\n")[1]:blocks[5]?.split("\n")[1];
+  const choices=campus ?
+    /visiting for|వేరే కాలేజీ నుంచి కార్యక్రమానికి|vere college nunchi/.test(last) ?
+      [local("I'm a visiting participant","వేరే కాలేజీ నుంచి వచ్చాను","Vere college nunchi vachchaanu"),local("I study here","ఇక్కడే చదువుతున్నాను","Ikkade chaduvuthunnaanu")] :
+    /only warn|హెచ్చరించారా|Warning ichchaaraa/.test(last) ?
+      [local("Just a warning","హెచ్చరించారు","Warning ichchaaru"),local("They sent me out","బయటకు పంపేశారు","Bayataku pampesaru")] :
+      [local("How do I complain?","ఫిర్యాదు ఎలా రాయాలి?","Complaint ela raayaali?"),local("How do I talk to police?","పోలీసులతో ఎలా మాట్లాడాలి?","Police tho ela maatlaadaali?")] :
+    [local("What exactly should I say?","నేను సరిగ్గా ఏమని చెప్పాలి?","Nenu emani cheppaali?"),local("What if they ignore me?","వారు స్పందించకపోతే?","Spandinchakapothe?")];
+  return <div className="follow-ups">
+    <strong>{question}</strong>
+    <div>{choices.map(value=><button type="button" disabled={disabled} key={value} onClick={()=>ask(value)}>{value}</button>)}</div>
+    <small>{local("Choose a reply or type your own below.","పై ఎంపికను నొక్కండి లేదా మీ సమాధానం కింద రాయండి.","Oka option enchukondi leda mee javaabu raayandi.")}</small>
+  </div>
+}
+function Plan({turn, draft}: {turn:Turn; draft:boolean}) {
+  const [area,setArea]=useState("");
+  const [copied,copy]=useState(false);
+  const te=turn.language==="te" || turn.content.startsWith("1. ఏం");
+  const t=(en:string,local:string)=>te?local:en;
+  const parts=turn.content.split("\n\n");
+  const route=turn.route||"";
+  const campus=route==="campus";
+  const hasPlan=/^1\. (What to do|ఏం చేయాలి|Em cheyaali)\n/.test(turn.content) && parts.length>=7;
+  if(!hasPlan && !campus) return <><Answer content={turn.content} telugu={te}/>{route==="safety" && <a className="btn small" href="tel:112">{t("Call 112","112కు కాల్ చేయండి")}</a>}</>;
+  const fields=campus?[]:parts.slice(0,7).map(p=>p.split("\n"));
+  const witness=parts.length===10 && /179/.test(parts[0]);
+  const detail=witness||campus?"":parts.slice(7).join("\n\n");
+  const contacts=campus?[t("Helpful contacts","సహాయ నంబర్లు"),t("Legal aid 15100 · Emergency 112","న్యాయ సహాయం 15100 · అత్యవసరం 112")]:fields[6];
+  const references=[
+    "https://www.indiacode.nic.in/bitstream/123456789/21544/1/the_bharatiya_nagarik_suraksha_sanhita%2C_2023.pdf#page=69",
+    "https://www.indiacode.nic.in/bitstream/123456789/20062/1/a2023-45.pdf#page=104",
+    "https://nalsa.gov.in/womens-assistance/"
+  ];
+  const office=({
+    wages:["Labour office","కార్మిక శాఖ కార్యాలయం"],
+    domestic:["One Stop Centre Sakhi","సఖి కేంద్రం"],
+    consumer:["District Consumer Commission","జిల్లా వినియోగదారుల కమిషన్"],
+    fir:["Superintendent of Police office","జిల్లా ఎస్పీ కార్యాలయం"]
+  } as Record<string,string[]>)[route] || ["District Legal Services Authority","జిల్లా న్యాయ సేవాధికార సంస్థ"];
+  const site=({
+    campus:[t("UGC e-Samadhan grievance portal","యూజీసీ ఈ-సమాధాన్ ఫిర్యాదు పోర్టల్"),"https://samadhaan.ugc.ac.in/"],
+    wages:["SAMADHAN","https://samadhan.labour.gov.in/"],
+    consumer:[t("National Consumer Helpline","జాతీయ వినియోగదారుల హెల్ప్‌లైన్"),"https://consumerhelpline.gov.in/"],
+    domestic:[t("Women’s helpline","మహిళా హెల్ప్‌లైన్"),"https://www.wcd.gov.in/public/women/help"],
+    fir:["BNSS §173","https://www.indiacode.nic.in/bitstream/123456789/20340/1/bnss%2C_2023.pdf#page=67"]
+  } as Record<string,string[]>)[route];
+  function map(place:string) {
+    const q=area.trim()?place+" in "+area.trim()+", India":place+" near me";
+    return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+  }
+  return <div className="action-plan" lang={turn.language}>
+    {campus ? parts.filter(block=>! /^(One question for you|మీకు ఒక ప్రశ్న|Meeku oka prashna)\n/.test(block)).map(block=><AdviceSection key={block} block={block} te={te}/>) : <>
+    {detail && route!=="no-match" && <Answer content={detail} telugu={te}/>}
+    {fields.slice(0,3).map(([title,value],index)=>{
+      const steps=value.split(/(?<=\.)\s+/);
+      return <div key={title}><strong>{title}</strong>
+        {index===1 && steps.length>1 ? <ol className="list-decimal pl-6">{steps.map(s=><li key={s}>{s}</li>)}</ol> :
+         witness && index===2 ? <dl>{steps.map(s=>{
+           const [name,purpose]=s.split(" — ");
+           return <div key={s} className="border-b border-stone-200 py-2"><dt className="font-semibold">{name}</dt><dd>{purpose}</dd></div>
+         })}</dl> : <p>{value}</p>}
+      </div>
+    })}
+    <div className="phrase">
+      <strong>{fields[3][0]}</strong>
+      <p>“{fields[3][1]}”</p>
+      <button onClick={async e=>{
+        try{await navigator.clipboard.writeText(fields[3][1]);copy(true)}
+        catch{window.getSelection()?.selectAllChildren(e.currentTarget.parentElement!.querySelector("p")!)}
+      }}>{copied?t("Copied","కాపీ అయింది"):t("Copy sentence","వాక్యం కాపీ చేయండి")}</button>
+    </div>
+    <details open><summary>{fields[4][0]}</summary><p>{fields[4][1]}</p></details>
+    {witness && parts.slice(7,9).map(block=>{
+      const [heading,text]=block.split("\n");
+      return <div key={heading}><strong>{heading}</strong><p>{text}</p></div>
+    })}
+    {detail && route==="no-match" && <Answer content={detail} telugu={te}/>}
+    </>}
+    <div className="plan-links">
+      {witness && <a href="https://hrcnet.nic.in/" target="_blank" rel="noreferrer">{t("Human Rights Commission complaint portal","మానవ హక్కుల కమిషన్ ఫిర్యాదు పోర్టల్")} ↗</a>}
+      {!draft && ["fir","consumer","wages","domestic","tenant"].includes(route) &&
+        <a href={"#chat/draft/"+route}>{t("Start guided draft","ముసాయిదా ప్రారంభించండి")}</a>}
+      {site && <a href={site[1]} target="_blank" rel="noreferrer">{site[0]} ↗</a>}
+    </div>
+    <strong>{contacts[0]}</strong>
+    <div className="plan-links">
+      {contacts[1].split(" · ").map(line=><a key={line} href={"tel:"+line.replace(/\D/g,"")}>{line}</a>)}
+      <a href="#chat/help">{t("District contacts","జిల్లా సంప్రదింపు వివరాలు")}</a>
+    </div>
+    <label>{t("Nearby help on Google Maps","గూగుల్ మ్యాప్స్‌లో దగ్గరలోని సహాయం")}
+      <input value={area} onChange={e=>setArea(e.target.value)} maxLength={80} placeholder={t("Area or town (optional)","ప్రాంతం లేదా పట్టణం (ఐచ్ఛికం)")}/>
+    </label>
+    <div className="plan-links">
+      <a href={map(office[0])} target="_blank" rel="noreferrer">{t(office[0],office[1])} ↗</a>
+      <a href={map("Police station")} target="_blank" rel="noreferrer">{t("Nearby police stations","సమీప పోలీస్ స్టేషన్లు")} ↗</a>
+    </div>
+    {campus && <><strong>{t("Legal references","చట్ట ఆధారాలు")}</strong><div className="plan-links">
+      <a href="https://bsur.bihar.gov.in/frontend/pdf/UGC%20%28Redressal%20of%20Grievances%20of%20Students%29%20Regulations%2C%202023.pdf#page=11" target="_blank" rel="noreferrer">{t("UGC student grievances 2023","యూజీసీ విద్యార్థుల ఫిర్యాదుల నిబంధనలు 2023")} ↗</a>
+      <a href={references[1].replace("#page=104","#page=52")} target="_blank" rel="noreferrer">BNS §126 ↗</a>
+      <a href={references[1]} target="_blank" rel="noreferrer">BNS §351 ↗</a>
+      <a href="https://www.indiacode.nic.in/bitstream/123456789/20340/1/bnss%2C_2023.pdf#page=67" target="_blank" rel="noreferrer">BNSS §173 ↗</a>
+    </div></>}
+    {witness && <><strong>{parts[9].split("\n")[0]}</strong><div className="plan-links">
+      {parts[9].split("\n").slice(1).map((name,i)=><a key={name} href={references[i]} target="_blank" rel="noreferrer">{name} ↗</a>)}
+    </div></>}
+  </div>
+}
+function Answer({ content,telugu=false }: { content: string; telugu?:boolean }) {
   const [answer, ...sources] = content.split(
     "\n\nSources · check applicability and amendments\n",
   );
@@ -406,7 +537,7 @@ function Answer({ content }: { content: string }) {
   return (
     <div>
       {answer}
-      <h3>Sources · check applicability and amendments</h3>
+      <h3>{telugu?"చట్ట ఆధారాలు · వర్తించే నిబంధనలు, మార్పులు పరిశీలించండి":"Sources · check applicability and amendments"}</h3>
       {parts.map((line, i) => {
         const code = line.split(" · ")[0],
           url = parts[i + 1] || "";
@@ -452,6 +583,7 @@ export function Workspace({ path }: { path: string }) {
     [text, write] = useState(""),
     [notice, note] = useState(""),
     [draft, edit] = useState(""),
+    [filing, setFiling] = useState<Filing | null>(null),
     [search, filter] = useState("");
   useEffect(() => {
     set(false);
@@ -459,7 +591,31 @@ export function Workspace({ path }: { path: string }) {
     filter("");
     return () => window.speechSynthesis?.cancel();
   }, [path]);
-  const {listening,voice,processing,voiceStatus,voiceLabel}=useVoice(replyLanguage.startsWith("te") || (replyLanguage==="auto" && te) ? "te-IN":"en-IN",
+  const [readReplies, setReadReplies] = useState(false);
+  function speak(value:string) {
+    if(!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+      note(t("Speech unavailable","వాయిస్ అందుబాటులో లేదు"));
+      return;
+    }
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(value);
+    const telugu = /[ఀ-౿]/.test(value);
+    utterance.lang = telugu ? "te-IN" : "en-IN";
+    const voices = speechSynthesis.getVoices();
+    const matching = voices.filter(v=>v.lang.toLowerCase().startsWith(telugu?"te":"en"));
+    const selected = matching.find(v=>v.localService && v.lang===utterance.lang) ||
+      matching.find(v=>v.localService) || matching.find(v=>v.lang===utterance.lang) || matching[0];
+    if(telugu && voices.length && !selected) {
+      note(t("No Telugu voice installed. Enable a Telugu voice in your system speech settings.","తెలుగు వాయిస్ అందుబాటులో లేదు. పరికరంలో తెలుగు వాయిస్ ఎంచుకోండి."));
+      return;
+    }
+    if(selected) utterance.voice=selected;
+    utterance.onerror=e=>{
+      if(!["interrupted","canceled"].includes(e.error)) note(t("Playback unavailable. Try the speaker button.","వాయిస్ వినడానికి స్పీకర్ నొక్కండి."));
+    };
+    speechSynthesis.speak(utterance);
+  }
+  const {listening,voice,processing,voiceStatus,voiceLabel,language:micLanguage,setSpokenLanguage,partial,level}=useVoice(replyLanguage.startsWith("te") || (replyLanguage==="auto" && te) ? "te-IN":"en-IN",
     phrase=>write(previous=>[previous,phrase].filter(Boolean).join(" ").slice(0,3000)),note,path);
   useEffect(()=>setCloud(false),[path]);
   const page = path.split("/")[1] || "";
@@ -470,9 +626,26 @@ export function Workspace({ path }: { path: string }) {
     [saving, save] = useState(false),
     [busy, wait] = useState(false);
   const request = useRef(0);
+  const current = useRef<AbortController | null>(null);
+  const [elapsed,setElapsed]=useState(0);
+  useEffect(()=>{
+    if (!busy) return;
+    const timer=window.setInterval(()=>setElapsed(n=>n+1),1000);
+    return ()=>window.clearInterval(timer);
+  },[busy]);
+  useEffect(()=>()=>current.current?.abort(),[]);
+  function cancelReply(){
+    request.current++;
+    current.current?.abort();
+    current.current=null;
+    wait(false);
+    setPreview({});
+    setElapsed(0);
+  }
   const last = useRef<HTMLDivElement>(null);
   function clearChat() {
-    request.current++;
+    cancelReply();
+    setCloud(false);
     save(false);
     show([]);
     write("");
@@ -494,49 +667,60 @@ export function Workspace({ path }: { path: string }) {
     if (page === "history" && account.id && !busy) void loadHistory();
   }, [page, account.id, busy]);
   useEffect(() => {
-    if (turns.length || busy)
-      last.current?.scrollIntoView({ block: "nearest" });
+    if (busy) last.current?.scrollIntoView({block:"nearest"});
+    else if (turns.length && !page) document.querySelector(".thread article:last-of-type")?.scrollIntoView({block:"start"});
   }, [turns, busy, page]);
   type Preview = { code?: string; title?: string; url?: string; page?: number };
   const [preview, setPreview] = useState<Preview>({});
-  async function send() {
-    const message = text.trim();
+  async function send(suggestion?:string) {
+    const message = suggestion ?? text.trim();
     if (!message || busy || listening) return;
+    if(suggestion)write(suggestion);
     setCloud(false);
     const seq = ++request.current;
+    const controller=new AbortController();
+    current.current=controller;
+    setElapsed(0);
+    const timeout=window.setTimeout(()=>controller.abort(),175000);
     wait(true);
     note("");
     try {
       setPreview({});
       if (!chatId && !turns.length) {
-        void api<Preview>("preview", { message }).then((source) => {
+        void api<Preview>("preview", { message }, "POST", controller.signal).then((source) => {
           if (request.current === seq) setPreview(source);
         }).catch(() => {});
       }
-      const r = await api<{ id?: string; reply: string; route:string }>("chat", {
+      const r = await api<{ id?: string; reply: string; language:string; route:string }>("chat", {
         id: chatId,
         message,
         save: saving && !!account.id,
-        context: chatId ? [] : turns.slice(-6),
-        language: replyLanguage, cloud,
-      });
+        context: chatId ? [] : turns.slice(-6).map(({role,content})=>({role,content:content.slice(0,4000)})),
+        language: replyLanguage==="auto" && te ? "te" : replyLanguage, cloud,
+      }, "POST", controller.signal);
       if (seq !== request.current) return;
       if(r.route.startsWith("gemini"))note("Gemini · "+t("Check sources before relying on the answer.","ఆధారాలు తనిఖీ చేయండి."));
       else if(r.route==="extract")note(t("Direct statutory text · local source","చట్టంలోని అసలు పాఠం"));
       else if(cloud)note(t("Local response · Gemini was unavailable or unnecessary.","స్థానిక సమాధానం · Gemini అవసరం లేదు లేదా అందుబాటులో లేదు."));
+      if (readReplies) speak(r.reply.split("\n\nSources ·")[0]);
       select(r.id);
       show([
         ...turns,
         { role: "user", content: message },
-        { role: "assistant", content: r.reply },
+        { role: "assistant", content: r.reply, route:r.route, language:r.language },
       ]);
       write("");
     } catch (e) {
-      if (seq === request.current) failed(e);
+      if (seq === request.current) {
+        if(controller.signal.aborted)note(t("The request timed out. Your message is ready to retry.","సమయం ముగిసింది. మళ్లీ పంపండి."));
+        else failed(e);
+      }
     } finally {
-      if (seq === request.current) wait(false);
+      window.clearTimeout(timeout);
+      if (seq === request.current) {current.current=null;wait(false);}
     }
   }
+  const guides=["fir","wages","consumer","domestic","tenant"];
   const matches = saved.filter((c) =>
     c.title.toLowerCase().includes(search.toLowerCase()),
   );
@@ -750,6 +934,7 @@ export function Workspace({ path }: { path: string }) {
                 className="btn outline"
                 onClick={() => {
                   edit("");
+                  setFiling(null);
                   write("");
                   note("");
                   filter("");
@@ -776,9 +961,9 @@ export function Workspace({ path }: { path: string }) {
           ) : page === "help" ? <Aid/>
             : page === "activity" || page === "audit" ? (
               <Activity admin={page === "audit"}/>
-          ) : page === "draft" ? <Guide draft={draft} edit={edit}/> : page === "verified" ? <Verified/> : (
+          ) : page === "draft" ? <Guide filing={filing} setFiling={setFiling} initial={draft && filing ? filing.flow : guides.indexOf(path.split("/")[2])} draft={draft} edit={edit}/> : page === "verified" ? <Verified/> : (
             <div className="chat">
-              {turns.length === 0 && (
+              {turns.length === 0 && !busy && (
                 <>
                   <Scale size={44} />
                   <h2>
@@ -812,9 +997,10 @@ export function Workspace({ path }: { path: string }) {
                     </b>
                     {turn.role === "assistant" ? (
                       <>
-                        <Answer content={turn.content} />
+                        <Plan turn={turn} draft={!!draft} />
+                        {i===turns.length-1 && !busy && <FollowUps turn={turn} ask={send} disabled={listening||processing||!!text.trim()}/>}
                         {turn.content.includes("Sources ·") && (
-                          <small>{t("AI can misread exceptions. Check the linked law before acting.", "AI మినహాయింపులను తప్పుగా అర్థం చేసుకోవచ్చు. చర్య తీసుకునే ముందు లింక్‌లోని చట్టం చూడండి.")}</small>
+                          <small>{turn.language==="te"?"చర్య తీసుకునే ముందు లింక్‌లోని చట్టం చూడండి.":"Check the linked law before acting."}</small>
                         )}
                       </>
                     ) : (
@@ -822,9 +1008,11 @@ export function Workspace({ path }: { path: string }) {
                     )}
                   </article>
                 ))}
+                {busy && <article className="user"><b>{t("You","మీరు")}</b><div>{text}</div></article>}
                 {busy && (
                   <article role="status">
-                    {t("Checking sources and preparing your answer…", "సమాధానం సిద్ధమవుతోంది…")}
+                    {elapsed<10?t("Checking sources and preparing your answer…", "సమాధానం సిద్ధమవుతోంది…"):t("Still waiting for the model. You can check the source below if available.","సమాధానం కోసం వేచి ఉన్నాం.")} {elapsed}s
+                    <button className="underline ml-3" onClick={cancelReply}>{t("Stop waiting","ఆపండి")}</button>
                     {preview.code && preview.url?.startsWith("https://") && (
                       <p>
                         {t("Possible source", "సంబంధిత చట్టం")} ·{" "}
@@ -842,6 +1030,13 @@ export function Workspace({ path }: { path: string }) {
                   <input type="checkbox" checked={cloud} disabled={busy} onChange={e=>setCloud(e.target.checked)}/>
                   {t("Allow Google Gemini for this message and public legal extracts only. Omit personal details. Local fallback enabled.","ఈ సందేశం, చట్ట పాఠం మాత్రమే Google Geminiకి పంపడానికి అనుమతి. వ్యక్తిగత వివరాలు ఇవ్వవద్దు.")}
                 </label>}
+                <div className="flex flex-wrap gap-3 items-center">
+                <label className="reply-language">
+                  <Mic size={16}/>{t("Speak in","మాట్లాడే భాష")}
+                  <select aria-label="Microphone language" value={micLanguage} disabled={listening || busy} onChange={e=>setSpokenLanguage(e.target.value)}>
+                    <option value="en">English</option><option value="te">తెలుగు</option>
+                  </select>
+                </label>
                 <label className="reply-language">
                   <Languages size={16} />
                   {t("Reply in", "సమాధానం")}
@@ -860,8 +1055,17 @@ export function Workspace({ path }: { path: string }) {
                     <option value="te-Latn">Roman Telugu</option>
                   </select>
                 </label>
+                <label className="flex gap-2 items-center text-sm">
+                  <input type="checkbox" checked={readReplies} disabled={busy} onChange={e=>{
+                    setReadReplies(e.target.checked);
+                    if (!e.target.checked) window.speechSynthesis?.cancel();
+                  }}/>
+                  {t("Read replies aloud","సమాధానాలు చదివి వినిపించు")}
+                </label></div>
+                {listening && <progress className="w-full accent-emerald-700" aria-label="Microphone level" max={100} value={level}/>}
                 <textarea
                   aria-label="Message"
+                  readOnly={listening}
                   maxLength={3000}
                   disabled={busy}
                   onKeyDown={(e) => {
@@ -875,12 +1079,13 @@ export function Workspace({ path }: { path: string }) {
                     }
                   }}
                   placeholder={t("Describe your situation…", "మీ సమస్య చెప్పండి…")}
-                  value={text}
+                  value={busy?"":[text,partial].filter(Boolean).join(" ")}
                   onChange={(e) => {
                     write(e.target.value);
                     note("");
                   }}
                 />
+                {!busy && !listening && <PlaceSuggestions value={text} change={write}/>}
                 <div className="row">
                   <a href="#chat/topics" onClick={reset}>
                     <Scale size={17} />
@@ -889,20 +1094,8 @@ export function Workspace({ path }: { path: string }) {
                   <div className="flex items-center gap-4">
                     <button
                       aria-label="Read aloud"
-                      disabled={!spoken}
-                      onClick={() => {
-                        if (!window.speechSynthesis)
-                          return note(
-                            t("Speech unavailable", "వాయిస్ అందుబాటులో లేదు"),
-                          );
-                        if (speechSynthesis.speaking)
-                          return speechSynthesis.cancel();
-                        const u = new SpeechSynthesisUtterance(spoken);
-                        u.lang = /[\u0c00-\u0c7f]/.test(spoken)
-                          ? "te-IN"
-                          : "en-IN";
-                        speechSynthesis.speak(u);
-                      }}
+                      disabled={listening || !spoken}
+                      onClick={() => window.speechSynthesis?.speaking ? speechSynthesis.cancel() : speak(spoken)}
                     >
                       <Volume2 />
                     </button>
@@ -919,18 +1112,18 @@ export function Workspace({ path }: { path: string }) {
                       className="send"
                       aria-label="Send"
                       disabled={busy || listening || !text.trim()}
-                      onClick={send}
+                      onClick={()=>void send()}
                     >
                       <ArrowUp />
                     </button>
                   </div>
                 </div>
               </div>
-              <small>{t("Tap the microphone, speak, then tap Stop. Audio stays on this device.","మైక్రోఫోన్ నొక్కి మాట్లాడండి. తర్వాత ఆపండి నొక్కండి. ఆడియో ఈ పరికరంలోనే ఉంటుంది.")}</small>
+              <small>{t("Choose your spoken language. Tap the mic, speak and stop to review before sending. Dictation runs locally.","మాట్లాడే భాషను ఎంచుకుని మైక్ నొక్కండి. ఆపిన తర్వాత వచనాన్ని సరిచూసి పంపండి.")}</small>
               <small role="status">
                 {voiceStatus || notice ||
                   t(
-                    "Local AI · Verify responses with a lawyer. In immediate danger call 112.",
+                    "Verify responses with a lawyer. In immediate danger call 112.",
                     "స్థానిక AI · సమాధానాన్ని న్యాయవాదితో నిర్ధారించుకోండి. అత్యవసర పరిస్థితిలో 112.",
                   )}
               </small>

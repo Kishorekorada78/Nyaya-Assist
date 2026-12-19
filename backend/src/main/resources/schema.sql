@@ -22,3 +22,6 @@ create table if not exists audit_log(
  id bigserial primary key, occurred timestamptz not null default now(),
  actor bigint not null, actor_role text not null, action text not null
 );
+
+alter table messages add column if not exists route text;
+alter table messages add column if not exists language text;

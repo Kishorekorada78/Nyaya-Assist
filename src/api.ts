@@ -3,15 +3,16 @@ window.addEventListener("storage", (event) => {
   if (event.key === "sessionChange") location.reload();
 });
 export type Account = { id?: number; role?: "citizen" | "volunteer" | "admin" };
-export type Turn = { role: "assistant" | "user"; content: string };
+export type Turn = { role: "assistant" | "user"; content: string; route?: string; language?: string };
 export type Chat = { id: string; title: string };
 export async function api<T>(
   path: string,
   body?: unknown,
   method = body === undefined ? "GET" : "POST",
+  signal?: AbortSignal,
 ): Promise<T> {
   const response = await fetch("/api/" + path, {
-    method,
+    method, signal,
     headers: { "X-Nyaya": "1", "Content-Type": "application/json" },
     body: JSON.stringify(body),
     cache: "no-store",

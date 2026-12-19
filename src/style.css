@@ -892,3 +892,65 @@ small {
 details.provision[open] > summary:after {
   content: "−";
 }
+.filing,.category-check {display:grid;gap:14px;padding:clamp(15px,3vw,26px);border:1px solid #c6dcd4;border-radius:18px;background:#f3f9f6;line-height:1.55;overflow-wrap:anywhere}
+.category-check {background:#fff6e5;border-color:#dfbd7e}
+.filing h3 {font-size:1.28rem;font-weight:700;color:var(--green)}
+.filing ol {list-style:decimal;padding-left:1.4rem;display:grid;gap:10px}
+.filing li::marker {font-weight:700;color:var(--green)}
+.filing a,.filing label {display:inline-flex;gap:6px;align-items:center;font-weight:600;color:var(--green);font-size:15px}
+.filing a {text-decoration:underline;text-underline-offset:3px}
+.filing label {flex-wrap:wrap}
+.filing input {width:100%;padding:10px 14px;color:var(--ink);background:white;border:1px solid #a5c2b9;border-radius:10px;font-weight:400}
+.filing-office {background:white;border:1px solid var(--edge);border-radius:12px;padding:14px;display:grid;gap:7px}
+.filing hr {border-color:#c6dcd4}
+.filing small {color:#405e57}
+
+.action-plan {
+  display:grid;
+  gap:14px;
+  margin:10px 0;
+  white-space:normal;
+  grid-template-columns:minmax(0,1fr);
+}
+.action-plan strong,.action-plan summary,.action-plan button {
+  color:var(--green);
+  font-weight:700;
+}
+.action-plan:lang(te) {line-height:1.85}
+.action-plan .phrase {
+  border-left:3px solid var(--green);
+  background:#e4f4ef;
+  border-radius:0 12px 12px 0;
+  padding:12px 16px;
+}
+.action-plan button {text-decoration:underline; font-size:14px}
+.action-plan input {
+  display:block;
+  width:100%;
+  background:white;
+  border:1px solid var(--edge);
+  border-radius:10px;
+  padding:10px;
+  margin-top:6px;
+}
+.plan-links {display:flex; flex-wrap:wrap; gap:8px}
+.plan-links:empty {display:none}
+.thread .plan-links a {
+  display:inline-flex;
+  align-items:center;
+  padding:7px 12px;
+  min-height:44px;
+  border-radius:12px;
+  color:var(--green);
+  border:1px solid #bad8cf;
+  background:white;
+  font-weight:600;
+}
+.thread .plan-links a:hover {background:#e4f4ef}
+.thread article {scroll-margin-top:84px}
+.action-plan details > div {white-space:pre-wrap}
+.follow-ups {white-space:normal; margin-top:18px; padding:16px; border-radius:14px; background:#e4f4ef; text-align:left}
+.follow-ups div {display:flex; flex-wrap:wrap; gap:8px; margin:12px 0}
+.follow-ups button {padding:10px 14px; min-height:44px; border:1px solid #93bdb1; border-radius:12px; background:white; color:var(--green); font-weight:600}
+.follow-ups button:hover {background:var(--green);color:white}
+.follow-ups small {color:#365951}

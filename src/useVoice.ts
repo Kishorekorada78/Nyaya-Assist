@@ -6,10 +6,15 @@ type Session = {
   recorder?: MediaRecorder;
   stream?: MediaStream;
   timer?: number;
+  context?: AudioContext;
+  stop?: () => void;
+  inFlight?: Promise<void>;
 };
 
 function release(s: Session) {
   window.clearTimeout(s.timer);
+  if (s.context && s.context.state !== "closed") void s.context.close();
+  s.context = undefined;
   s.stream?.getTracks().forEach((track) => track.stop());
 }
 
@@ -37,6 +42,10 @@ export function useVoice(
   scope: string,
 ) {
   const { t } = useLang();
+  const [spokenLanguage, setSpokenLanguage] = useState("");
+  const language = spokenLanguage || (locale === "te-IN" ? "te" : "en");
+  const [partial, preview] = useState("");
+  const [level, meter] = useState(0);
   const active = useRef<Session | null>(null);
   const [phase, setPhase] = useState<
     "idle" | "permission" | "recording" | "processing"
@@ -44,6 +53,8 @@ export function useVoice(
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
     setPhase("idle");
+    preview("");
+    meter(0);
     return () => {
       const s = active.current;
       active.current = null;
@@ -66,36 +77,125 @@ export function useVoice(
     active.current = null;
     note(message);
     setPhase("idle");
+    preview("");
+    meter(0);
   }
 
-  async function transcribe(s: Session, blob: Blob) {
+  function usable(value: string) {
+    if (language !== "te") return Boolean(value?.trim());
+    return (
+      /[అ-హ]/u.test(value) &&
+      !/([ఀ-౿]{1,12})\1{4,}/u.test(value.replace(/\s/g, ""))
+    );
+  }
+
+  async function recognize(s: Session, body: ArrayBuffer, interim: boolean) {
+    return fetch("/api/dictate?language=" + language + "&preview=" + interim, {
+      method: "POST",
+      headers: { "Content-Type": "application/octet-stream", "X-Nyaya": "1" },
+      body,
+      signal: s.controller.signal,
+    });
+  }
+
+  // One preview at a time. At pauses commit preview segments only for display.
+  // The final decode always uses the entire original waveform.
+  async function setup(s: Session) {
+    const context = (s.context = new AudioContext({ sampleRate: 16000 }));
+    await context.resume();
+    await context.audioWorklet.addModule("/nyaya-capture.js");
+    return context;
+  }
+
+  function capture(s: Session, context: AudioContext) {
+    const node = new AudioWorkletNode(context, "nyaya-capture");
+    const samples = new Int16Array(16000 * 60);
+    let size = 0,
+      start = 0,
+      lastRequest = 0,
+      lastSound = 0,
+      prefix = "";
+    let stopping = false,
+      finished = false;
+    function finalize() {
+      if (finished || active.current !== s) return;
+      finished = true;
+      node.disconnect();
+      void transcribe(s, samples.slice(0, size).buffer);
+    }
+    s.stop = () => {
+      if (stopping || finished || active.current !== s) return;
+      stopping = true;
+      setPhase("processing");
+      window.clearTimeout(s.timer);
+      node.port.postMessage("flush");
+      s.timer = window.setTimeout(finalize, 300);
+    };
+    node.port.onmessage = ({ data }: { data: Int16Array | null }) => {
+      if (active.current !== s || finished) return;
+      if (!data) return finalize();
+      const count = Math.min(samples.length - size, data.length);
+      samples.set(data.subarray(0, count), size);
+      size += count;
+      let peak = 0;
+      for (const v of data) peak = Math.max(peak, Math.abs(v));
+      meter(Math.min(100, Math.round(peak / 90)));
+      if (peak > 200) lastSound = size;
+      if (size === samples.length) return finalize();
+      if (stopping || s.inFlight || lastSound <= lastRequest) return;
+      const pause = size - lastSound >= 8000;
+      if (size - lastRequest < (pause ? 14400 : 27200)) return;
+      const end = size;
+      lastRequest = end;
+      s.inFlight = recognize(s, samples.slice(start, end).buffer, true)
+        .then(async (res) => {
+          if (!res.ok) return;
+          const { text } = await res.json();
+          if (active.current !== s || finished || !usable(text)) return;
+          const combined = [prefix, text].filter(Boolean).join(" ");
+          preview(combined);
+          if (pause) {
+            prefix = combined;
+            start = end;
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          s.inFlight = undefined;
+        });
+    };
+    node.onprocessorerror = () => finalize();
+    context.createMediaStreamSource(s.stream!).connect(node);
+    node.connect(context.destination);
+    s.stream!.getAudioTracks()[0].onended = finalize;
+    setSeconds(0);
+    setPhase("recording");
+    s.timer = window.setTimeout(s.stop, 60000);
+  }
+
+  async function transcribe(s: Session, blob: Blob | ArrayBuffer) {
     if (active.current !== s) return;
     release(s);
     setPhase("processing");
-    const silent = t(
-      "No speech detected. Speak closer to the microphone and try again.",
-      "మాటలు వినిపించలేదు. మైక్రోఫోన్ దగ్గరగా మాట్లాడండి.",
-    );
+    const silent =
+      language === "te"
+        ? "మాటలు స్పష్టంగా వినిపించలేదు. ఒక్కో వాక్యం విడిగా చెప్పండి. Please repeat one short Telugu sentence."
+        : t(
+            "No speech detected. Speak closer to the microphone and try again.",
+            "మాటలు వినిపించలేదు. మైక్రోఫోన్ దగ్గరగా మాట్లాడండి.",
+          );
     const long = t(
       "Use a recording under one minute.",
       "ఒక నిమిషంలోపు రికార్డింగ్ వాడండి.",
     );
-    if (blob.size > 12 * 1024 * 1024) return finish(s, long);
-    if (!blob.size) return finish(s, silent);
+    const size = blob instanceof Blob ? blob.size : blob.byteLength;
+    if (size > 12 * 1024 * 1024) return finish(s, long);
+    if (!size) return finish(s, silent);
     try {
-      const body = await pcm16(blob);
-      const response = await fetch(
-        "/api/dictate?language=" + (locale === "te-IN" ? "te" : "en"),
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/octet-stream",
-            "X-Nyaya": "1",
-          },
-          body,
-          signal: s.controller.signal,
-        },
-      );
+      const body = blob instanceof Blob ? await pcm16(blob) : blob;
+      await s.inFlight;
+      if (active.current !== s) return;
+      const response = await recognize(s, body, false);
       if (response.status === 422) return finish(s, silent);
       if (response.status === 413) return finish(s, long);
       if (response.status === 429)
@@ -109,7 +209,7 @@ export function useVoice(
       if (!response.ok) throw Error("server");
       const { text } = await response.json();
       if (active.current !== s) return;
-      if (!text?.trim()) return finish(s, silent);
+      if (!usable(text)) return finish(s, silent);
       append(text.trim());
       finish(
         s,
@@ -142,6 +242,7 @@ export function useVoice(
   async function voice() {
     const current = active.current;
     if (current) {
+      if (current.stop) return current.stop();
       if (current.recorder?.state === "recording") {
         setPhase("processing");
         current.recorder.stop();
@@ -150,7 +251,8 @@ export function useVoice(
       }
       return;
     }
-    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    window.speechSynthesis?.cancel();
+    if (!navigator.mediaDevices?.getUserMedia) {
       return note(
         t(
           "This browser cannot record. Open the app in Chrome or select an audio file.",
@@ -163,16 +265,37 @@ export function useVoice(
     setPhase("permission");
     note("");
     try {
+      if (window.AudioContext && window.AudioWorkletNode) {
+        try {
+          await setup(s);
+        } catch {
+          if (s.context && s.context.state !== "closed") void s.context.close();
+          s.context = undefined;
+        }
+      }
+      if (active.current !== s) return;
       s.stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           channelCount: 1,
           echoCancellation: true,
           noiseSuppression: true,
+          autoGainControl: true,
         },
       });
       if (active.current !== s) {
         release(s);
         return;
+      }
+      if (s.context) {
+        try {
+          capture(s, s.context);
+          return;
+        } catch {
+          if (active.current !== s) return;
+          if (s.context) void s.context.close();
+          s.context = undefined;
+          s.stop = undefined;
+        }
       }
       const chunks: Blob[] = [];
       const recorder = new MediaRecorder(s.stream);
@@ -221,7 +344,12 @@ export function useVoice(
     phase === "permission"
       ? t("Allow microphone access in your browser.", "మైక్రోఫోన్‌కు అనుమతి ఇవ్వండి.")
       : phase === "recording"
-        ? t("Recording · ", "రికార్డింగ్ · ") + seconds + "s / 60s"
+        ? t("Recording · ", "రికార్డింగ్ · ") +
+          seconds +
+          "s / 60s" +
+          (active.current?.stop
+            ? t(" · Live preview", " · ప్రత్యక్ష వచనం")
+            : t(" · Text after Stop", " · ఆపిన తర్వాత వచనం"))
         : phase === "processing"
           ? t("Transcribing on this laptop…", "వచనంగా మారుస్తున్నాం…")
           : "";
@@ -237,6 +365,10 @@ export function useVoice(
     voice,
     listening: phase !== "idle",
     processing: phase === "processing",
+    language,
+    setSpokenLanguage,
+    partial,
+    level,
     voiceLabel,
     voiceStatus,
     upload,

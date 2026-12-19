@@ -25,39 +25,76 @@ public class App {
     final SecureRandom random=new SecureRandom();
     private final java.util.concurrent.Semaphore dictation = new java.util.concurrent.Semaphore(1);
 
+    // One local model per app. Serialize complete request/reply frames, including previews.
+    private volatile Process speech;
+    private java.io.BufferedReader speechReplies;
+    private java.io.DataOutputStream speechInput;
+    private final java.util.concurrent.ExecutorService speechIO =
+        java.util.concurrent.Executors.newSingleThreadExecutor();
+
+    @jakarta.annotation.PreDestroy
+    void stopSpeech(){
+        if (speech != null) speech.destroyForcibly();
+        speechIO.shutdownNow();
+    }
+
+    @org.springframework.context.event.EventListener(org.springframework.boot.context.event.ApplicationReadyEvent.class)
+    void preloadSpeech(){
+        if (!dictation.tryAcquire()) return;
+        try { startSpeech(); }
+        catch(java.io.IOException ignored) { /* Retry on the first microphone request. */ }
+        finally { dictation.release(); }
+    }
+
+    private void startSpeech() throws java.io.IOException {
+        if (speech != null && speech.isAlive()) return;
+        var builder = new ProcessBuilder(".venv/Scripts/python.exe","-X","utf8",
+                "tools/transcribe.py","--serve");
+        builder.environment().remove("NYAYA_DB_PASSWORD");
+        builder.environment().remove("GEMINI_API_KEY");
+        builder.redirectError(ProcessBuilder.Redirect.DISCARD);
+        speech = builder.start();
+        speechInput = new java.io.DataOutputStream(speech.getOutputStream());
+        speechReplies = speech.inputReader(StandardCharsets.UTF_8);
+    }
+
     @PostMapping(value="/dictate", consumes="application/octet-stream")
-    Object dictate(HttpServletRequest req, @RequestParam String language) {
+    Object dictate(HttpServletRequest req, @RequestParam String language,
+                   @RequestParam(defaultValue="false") boolean preview) {
         if (!Set.of("en","te").contains(language)) throw error(400,"Unsupported language.");
         final int limit = 32000 * 61;
         if (req.getContentLengthLong() > limit) throw error(413,"Recording too long.");
+        byte[] pcm;
+        try { pcm = req.getInputStream().readNBytes(limit+1); }
+        catch(java.io.IOException e){throw error(400,"Recording interrupted.");}
+        if (pcm.length > limit) throw error(413,"Recording too long.");
+        if (pcm.length < 9600 || pcm.length%2 != 0) throw error(422,"Recording too short.");
         if (!dictation.tryAcquire()) throw error(429,"Another recording is being transcribed.");
-        Process worker = null;
         try {
-            byte[] pcm = req.getInputStream().readNBytes(limit+1);
-            if (pcm.length > limit) throw error(413,"Recording too long.");
-            if (pcm.length < 9600 || pcm.length%2 != 0) throw error(422,"Recording too short.");
-            var builder = new ProcessBuilder(".venv/Scripts/python.exe","-X","utf8",
-                    "tools/transcribe.py",language);
-            builder.environment().remove("NYAYA_DB_PASSWORD");
-            builder.environment().remove("GEMINI_API_KEY");
-            builder.redirectError(ProcessBuilder.Redirect.DISCARD);
-            worker = builder.start();
-            try (var stream = worker.getOutputStream()) { stream.write(pcm); }
-            if (!worker.waitFor(90,java.util.concurrent.TimeUnit.SECONDS))
-                throw error(504,"Transcription timed out.");
-            if (worker.exitValue()!=0) throw error(503,"Local speech model unavailable.");
-            String text = new String(worker.getInputStream().readAllBytes(),StandardCharsets.UTF_8).strip();
-            if (text.isBlank()) throw error(422,"No speech detected.");
+            startSpeech();
+            var input = speechInput;
+            var output = speechReplies;
+            var job = speechIO.submit(() -> {
+                input.writeInt(pcm.length);
+                input.writeBytes(language);
+                input.writeBoolean(preview);
+                input.write(pcm);
+                input.flush();
+                return output.readLine();
+            });
+            String text = job.get(90,java.util.concurrent.TimeUnit.SECONDS);
+            if(text==null) throw new java.io.EOFException();
+            if(text.isBlank()) throw error(422,"No speech detected.");
             return Map.of("text",text);
         } catch (InterruptedException e) {
+            if (speech!=null) speech.destroyForcibly();
             Thread.currentThread().interrupt();
             throw error(503,"Transcription interrupted.");
-        } catch (java.io.IOException e) {
-            throw error(503,"Cannot start local speech recognition.");
-        } finally {
-            if (worker!=null && worker.isAlive()) worker.destroyForcibly();
-            dictation.release();
-        }
+        } catch (java.io.IOException | java.util.concurrent.ExecutionException |
+                 java.util.concurrent.TimeoutException e) {
+            if (speech!=null) speech.destroyForcibly();
+            throw error(503,"Local speech recognition unavailable. Retry.");
+        } finally { dictation.release(); }
     }
     final Pbkdf2PasswordEncoder passwords=new Pbkdf2PasswordEncoder("",16,600000,
         Pbkdf2PasswordEncoder.SecretKeyFactoryAlgorithm.PBKDF2WithHmacSHA256);
@@ -202,7 +239,7 @@ public class App {
     List<Map<String,Object>> history(long user,UUID id){
         if(db.queryForObject("select count(*) from chats where id=? and owner=?",Integer.class,id,user)==0)
             throw error(404,"Conversation not found.");
-        return db.queryForList("select role,content from messages where chat=? order by id",id);
+        return db.queryForList("select role,content,route,language from messages where chat=? order by id",id);
     }
     @GetMapping("/chats/{id}") Object read(HttpServletRequest req,@PathVariable UUID id){return history(owner(req),id);}
     @Transactional
@@ -225,6 +262,15 @@ public class App {
     }
     record Rename(String title){}
     record Ask(boolean cloud, UUID id,String message,String language,boolean save,List<Map<String,String>> context){}
+    record DraftInput(String language, List<String> facts){}
+    @PostMapping("/draft/refine")
+    Object refine(@RequestBody DraftInput input) {
+        if (!("en".equals(input.language) || "te".equals(input.language)) ||
+            input.facts==null || input.facts.size()!=3 ||
+            input.facts.stream().anyMatch(x -> x==null || x.isBlank() || x.length()>900 || x.indexOf(0)>=0))
+            throw error(400,"Provide three short factual answers.");
+        return Map.of("facts", model.refine(input.facts,input.language));
+    }
     @GetMapping("/laws") Object laws(){return model.legal.call("list_sources",Map.of());}
     @GetMapping("/laws/{code}") Object law(@PathVariable String code){
         if(!code.matches("[a-zA-Z0-9_.:-]{1,80}"))throw error(400,"Invalid provision.");
@@ -250,7 +296,8 @@ public class App {
     @PostMapping("/preview")
     Object preview(@RequestBody Ask ask){
         String q=validate(ask);
-        if(ReplyLanguage.EMERGENCY.matcher(q).find())return Map.of();
+        if(ChatSupport.opening(q,ReplyLanguage.resolve(null,q))!=null)return Map.of();
+        if(ActionPlan.topic(q)!=null)return Map.of();
         var hits=model.lookup(q);
         if(hits.isEmpty())return Map.of();
         var hit=hits.get(0);
@@ -275,7 +322,7 @@ public class App {
                 else if(db.update("update chats set updated=now() where id=? and owner=?",id,user.id)==0)
                     throw error(404,"Conversation deleted.");
                 audit(user.id,"chat_saved");
-                db.update("insert into messages(chat,role,content) values (?,'user',?),(?,'assistant',?)",id,q,id,reply);
+                db.update("insert into messages(chat,role,content,route,language) values (?,'user',?,null,null),(?,'assistant',?,?,?)",id,q,id,reply,result.route(),result.language());
             });
             return Map.of("reply",reply,"id",id,"language",result.language(),"route",result.route());
         }

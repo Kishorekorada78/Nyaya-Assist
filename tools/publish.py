@@ -50,9 +50,9 @@ def state_rows():
         out.writerows(sorted(coverage))
     return selected,rows
 
-def publish():
+def publish(snapshot=None):
     central,provisions=json.loads((ROOT/'central.jsonl').read_text())
-    states,pages=state_rows()
+    states,pages=snapshot if snapshot is not None else state_rows()
     docs={**central,**states}
     allrows=provisions+pages
     for k,n in [('coi',395),('bnss',531),('bns',358),('cpa',107)]:
@@ -65,6 +65,7 @@ def publish():
     expand.chunks=central_chunks
     import itertools
     with sqlite3.connect(ROOT/'vectors.sqlite') as cache,connect() as db,db.cursor() as cur:
+        cur.execute((ROOT.parent/'tools'/'legal_schema.sql').read_text())
         cur.execute("CREATE TEMP TABLE next_sections (LIKE legal_sections INCLUDING ALL) ON COMMIT DROP")
         cur.execute("CREATE TEMP TABLE next_chunks(code text,pos int,excerpt text,searchable text,embedding vector(384)) ON COMMIT DROP")
         with cur.copy('COPY next_sections FROM STDIN') as copy:
@@ -74,6 +75,8 @@ def publish():
                 vector=cache.execute('select v from vectors where k=?',(h,)).fetchone()[0]
                 copy.write_row((code,pos,text,prompt+' '+text,vector))
         assert cur.execute('select count(distinct code) from next_chunks').fetchone()[0]==len(allrows)
+        if snapshot is not None and (len(allrows),cur.execute('select count(*) from next_chunks').fetchone()[0])!=(13070,15048):
+            raise ValueError('Unexpected snapshot dimensions')
         cur.execute("DELETE FROM legal_sections")
         cur.execute("INSERT INTO legal_sections SELECT * FROM next_sections")
         cur.execute("INSERT INTO legal_chunks SELECT code,pos,excerpt,to_tsvector('english',searchable),embedding FROM next_chunks")

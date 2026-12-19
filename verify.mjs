@@ -9,7 +9,7 @@ const other = "second-" + email;
 const password = randomUUID();
 const db = (sql) =>
   execFileSync(
-    "C:/Program Files/PostgreSQL/19/bin/psql.exe",
+    (process.env.NYAYA_PG_BIN || "C:/Program Files/PostgreSQL/19/bin") + "/psql.exe",
     [
       "-X",
       "-w",
@@ -58,12 +58,16 @@ try {
   await b("register", { ...user, email: other });
   assert.equal((await a("me")).role, "citizen");
   console.log("PASS registration, unique email, login rejection, session");
+  const accountsOnly = process.argv.includes("--accounts-only");
   const ans = await a("chat", {
-    message: "What does BNSS 179 say about a woman witness going to a police station?",
+    message: accountsOnly ? "Someone is attacking me right now" :
+      "What does BNSS 179 say about a woman witness going to a police station?",
     save: true,
     language: "en",
   });
-  assert.ok(ans.id && ans.reply.includes("BNSS-179") && ans.reply.includes("#page=55"));
+  assert.ok(ans.id);
+  if (accountsOnly) assert.ok(ans.route==="safety" && ans.reply.includes("112"));
+  else assert.ok(ans.reply.includes("BNSS-179") && ans.reply.includes("#page=55"));
   const path = "chats/" + ans.id;
   assert.equal((await a(path)).length, 2);
   await b(path, undefined, 404);
@@ -71,7 +75,7 @@ try {
   await a(path, { title: "Saved" }, 200, "PATCH");
   assert.equal((await a("chats"))[0].title, "Saved");
   assert.deepEqual(await b("chats"), []);
-  console.log("PASS cited chat, save, read, rename, ownership checks");
+  console.log("PASS", accountsOnly ? "emergency" : "cited", "chat, save, read, rename, ownership checks");
   const newer = randomUUID();
   const reset = await fresh("forgot", { email, password: newer, recovery });
   assert.notEqual(reset.recovery, recovery);

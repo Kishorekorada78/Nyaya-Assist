@@ -1,5 +1,6 @@
 $ErrorActionPreference='Stop'
-$pg='C:\Program Files\PostgreSQL\19\bin'
+$pg=if ($env:NYAYA_PG_BIN) {$env:NYAYA_PG_BIN} else {"$env:ProgramFiles\PostgreSQL\19\bin"}
+if (!(Test-Path "$pg\pg_ctl.exe")) {throw 'Set NYAYA_PG_BIN to the PostgreSQL 19 bin directory'}
 $root=Join-Path $env:LOCALAPPDATA 'NyayaAssist'
 $data=Join-Path $root 'pg19'
 New-Item -ItemType Directory -Force $root | Out-Null

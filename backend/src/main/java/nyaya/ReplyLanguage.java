@@ -17,9 +17,19 @@ enum ReplyLanguage {
     static final Pattern ROMAN_CUES=Pattern.compile(
         "\\b(?:ippinch\\w*|pampav\\w*|patinch\\w*|rajyang\\w*|nishedhi\\w*|ante|emi|enti|ivvala|untunda|untundi|cheyala|avuthunda|kavala|evari|istara|lekunda|tarvata|vasthunda|vastunda|ayithe|aithe|avutunda|valla|unna|unte|evaru|entha|meeda|nenu|naaku|naku|nannu|naa|naatho|meeru|miru|mee|maaku|memu|vaallu|vallu|mana|manam|maa|idi|adi|ilaa|ippudu|aite|aithe|emiti|enti|emaina|emcheyali|elaa?|emi|evaru|evariki|evarini|eppudu|enduku|ekkada|evaraina|chepp\\w*|cheyy\\w*|chey\\w*|ches\\w*|chest\\w*|chusa\\w*|cheyal\\w*|chese\\w*|teliy\\w*|telugu\\w*|prakaar?am|prakaram|ivval\\w*|ivva\\w*|ivat\\w*|ivvo\\w*|ivvu\\w*|ivvaali|ravali|raavaali|raavaalaa|vell\\w*|vach\\w*|kavali|kaavali|kudaa?|led[au]|ledu|lekapothe|avuth\\w*|avun\\w*|kaadu|undi|untund\\w*|undoch\\w*|undal\\w*|unn(?!ecess)[aeiu]\\w*|avut\\w*|ayind\\w*|pilich\\w*|pilust\\w*|ramman\\w*|teesk\\w*|teesuk\\w*|hakku\\w*|vichaar\\w*|vicharan\\w*|saaksh\\w*|sakshi\\w*|pillal\\w*|uchit\\w*|bediri\\w*|balavanth\\w*|adag\\w*|pettal\\w*|petto\\w*|kalav\\w*|doruku\\w*|avakaasam|gurinchi|jarugut\\w*)\\b",
         Pattern.CASE_INSENSITIVE);
-    static final Pattern EMERGENCY=Pattern.compile(
-        "immediate danger|attacking me now|kill me now|ప్రస్తుతం ప్రమాదం|ఇప్పుడు ప్రమాదం|ప్రమాదంలో ఉన్నా|దాడి చేస్తున్నారు|చంపేస్తున్నారు|ippudu (?:pramadam|danger)|pramaadamlo unna|daadi chestunn|champestunn|attack chestunn",
+    private static final Pattern EMERGENCY=Pattern.compile(
+        "\\b(?:immediate danger|in danger (?:right )?now|(?:attacking|hitting|beating|strangling|choking) (?:me|us)|being attacked|kill me (?:right )?now)\\b"+
+        "|ప్రస్తుతం ప్రమాదం|ఇప్పుడు ప్రమాదం|ప్రమాదంలో ఉన్నా|దాడి చేస్తున్నారు|చంపేస్తున్నారు|ippudu (?:prama+dam|danger)|prama+damlo unna|da+di chestunn|champestunn|attack chestunn",
         Pattern.CASE_INSENSITIVE);
+
+    static boolean urgentMessage(String message){
+        // Remove only explicitly negated phrases. A second danger signal must still win.
+        String rest=message.toLowerCase(Locale.ROOT).replaceAll("\\s+"," ")
+            .replaceAll("\\b(?:not|never|no longer) in (?:immediate )?danger\\b|\\bno immediate danger\\b"," ")
+            .replaceAll("\\bnot (?:being attacked|attacking me)\\b"," ")
+            .replaceAll("ఇప్పుడు ప్రమాదం లేదు|ippudu (?:danger|prama+dam) (?:ledu|ledhu)"," ");
+        return EMERGENCY.matcher(rest).find();
+    }
 
     static ReplyLanguage resolve(String choice,String question){
         String mode=choice==null?"auto":choice.toLowerCase(Locale.ROOT);

@@ -95,7 +95,7 @@ class Model {
 
     Result generate(List<Map<String,Object>> history,String question,String choice,boolean cloud){
         ReplyLanguage lang=ReplyLanguage.resolve(choice,question);
-        if(ReplyLanguage.EMERGENCY.matcher(question).find())return new Result(lang.urgent(),"safety",lang.tag);
+        if(ReplyLanguage.urgentMessage(question))return new Result(lang.urgent(),"safety",lang.tag);
         if ("verified".equals(choice)) {
             String reply = legal.call("verified_rule",Map.of("query",question)).path("reply").asText();
             return new Result(reply,reply.startsWith("Statutory extract")?"verified":"abstain","en");

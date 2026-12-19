@@ -1,4 +1,4 @@
-﻿# Nyaya Assist
+# Nyaya Assist
 
 Local legal-information assistant for India with a React frontend, Spring Boot backend, Python MCP tools, PostgreSQL with pgvector and Ollama.
 
@@ -7,24 +7,113 @@ Local legal-information assistant for India with a React frontend, Spring Boot b
 - [Legal index and retrieval](LEGAL-RAG.md)
 - [Benchmark questions](evaluation/gold40.psv) and [measured results](evaluation/mc2-results.json)
 
-## Running from source on Windows
+## Windows laptop setup from GitHub
 
-This repository contains source code. The [Windows setup guide](START-HERE.md) describes the packaged distribution. For a fresh clone, build the frontend and Java application and provide the legal index separately. Local credentials, database dumps, PDF copies, model weights and build outputs are excluded.
+Use this guide for a fresh clone on 64-bit Windows. The app runs locally with English, Telugu and Roman Telugu responses. It builds its own legal database from public PDFs. No legal-only.dump, Docker, paid API key or copied credentials are needed. The older START-HERE.md describes a separate packaged distribution.
 
-With Node.js, Maven, JDK 21 or later and Python 3.12 installed, run the following in PowerShell.
+### 1. Install prerequisites
 
-```powershell
-npm.cmd ci
-npm.cmd run build
-mvn.cmd -f backend/pom.xml package
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install mcp==1.30.0 "psycopg[binary]==3.3.10" pymupdf
-.\.venv\Scripts\python.exe tools/restore_snapshot.py
+Use a standard Windows account to run the project. Installers may request administrator access. Use the same Windows account for setup and future starts. Allow several GB of free space for downloads, the database and build caches. Keep the laptop plugged in, online and awake during first setup.
+
+| Install | What to select |
+|---|---|
+| [PowerShell 7](https://github.com/PowerShell/PowerShell/releases) and [Git for Windows](https://git-scm.com/download/win) | Open PowerShell 7 after installation. All commands below run there unless specified. |
+| [Node.js](https://nodejs.org/en/download) | Use Node 24 LTS or the tested Node 26, with npm. |
+| [JDK](https://adoptium.net/temurin/releases/) and [Apache Maven](https://maven.apache.org/download.cgi) | Use a full JDK 21 or newer and Maven 3.9.x. Set JAVA_HOME to the JDK folder. Add its bin folder and the extracted Maven bin folder to PATH. |
+| [Python](https://www.python.org/downloads/release/python-31210/) | Install 64-bit Python 3.12 with pip and the Windows py launcher. |
+| [PostgreSQL](https://www.postgresql.org/download/windows/) | Use version 19 with server, command line tools, headers and postgres.lib. Default folder is C:\Program Files\PostgreSQL\19. The project creates its own cluster on port 55432. Leave any existing service on 5432 alone. |
+| [MSYS2](https://www.msys2.org/) | Install under C:\msys64 for the pgvector build below. Skip only if pgvector is already installed for this exact PostgreSQL 19 installation. |
+| [Ollama](https://ollama.com/download/windows) | Install and open the desktop app. The local service uses port 11434. |
+| [Chrome](https://www.google.com/chrome/) | Recommended for microphone access and required for the included browser tests. |
+
+In the **MSYS2 UCRT64** terminal, update packages and install GCC. If the update closes the terminal, reopen UCRT64 and repeat the update before installing GCC.
+
+```bash
+pacman -Syu
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc
 ```
 
-The snapshot tool checks document hashes. It does not restore the PostgreSQL database. Obtain the matching legal-only.dump separately for the packaged import workflow. Follow the PostgreSQL, pgvector, model and first-import steps in [START-HERE.md](START-HERE.md). Run start.ps1 and open http://127.0.0.1:8086/. The Docker branch in start-local.ps1 is for an already provisioned local installation.
+### 2. Clone and check the laptop
 
-For browser tests install Playwright in the virtual environment and use Chrome. See [MC2.md](MC2.md) for test commands and limitations. Automated checks do not establish legal accuracy. Check current law and seek qualified advice before acting.
+Open a new **PowerShell 7** window. Use a writable folder outside OneDrive.
+
+```powershell
+Set-Location $HOME
+git clone https://github.com/Kishorekorada78/Nyaya-Assist.git
+Set-Location .\Nyaya-Assist
+node --version
+npm.cmd --version
+java -version
+javac -version
+mvn.cmd -version
+py -3.12 --version
+ollama --version
+.\setup.ps1 -CheckOnly
+```
+
+If PostgreSQL is elsewhere, set `$env:NYAYA_PG_BIN = 'D:\PostgreSQL\19\bin'` using your actual path before the check and in each new terminal. If Windows blocks scripts, review the scripts and use `Set-ExecutionPolicy -Scope Process RemoteSigned` in this session if allowed by your organization.
+
+### 3. Build and start
+
+Run these commands from the repository root. Stop any previous Nyaya server first. For voice and browser tests use the following full setup.
+
+```powershell
+.\setup.ps1 -WithVoice
+```
+
+For text-only use, run `.\setup.ps1` instead. Run only one setup variant. Wait for **Setup complete** before starting the server.
+
+```powershell
+.\start.ps1
+```
+
+Keep that terminal open. Once Spring reports that the application started, open [Nyaya Assist](http://127.0.0.1:8086/). Start as a guest or register a new account. Save the recovery code privately if you register.
+
+Setup creates .venv, installs the pinned core Python packages, runs npm ci and the Java and frontend builds, pulls all-minilm:22m and qwen3.5:4b, and runs rebuild-legal.ps1. That script provisions pgvector, checks source hashes, runs OCR, generates embeddings and tests retrieval. First setup can take considerable time on CPU. The voice option adds Whisper Small and Playwright.
+
+### 4. Verify the installation
+
+In a second PowerShell 7 window, leave the app running and use the same project folder.
+
+```powershell
+Set-Location "$HOME\Nyaya-Assist"
+Invoke-RestMethod http://127.0.0.1:8086/api/providers
+(Invoke-RestMethod http://127.0.0.1:8086/api/laws/BNSS-179).page
+. .\database.ps1
+try {
+    node verify.mjs --accounts-only
+    node verify.mjs
+    .\.venv\Scripts\python.exe -X utf8 tools/test_retrieval.py
+} finally { $env:NYAYA_DB_PASSWORD=$null }
+```
+
+Expect indexReady to be true, page 55 for BNSS-179 and 33/33 retrieval checks. Gemini can be false. The snapshot contains 555 documents, 13,070 legal records and 15,048 embeddings of 384 dimensions. In the browser, open Legal sources and search for COI, then filter provisions by 21A. The citation should open page 42. If you installed voice, run `.\.venv\Scripts\python.exe -X utf8 evaluation/flows.py` for synthetic voice, drafts and PDF checks.
+
+### 5. Stop, restart or update
+
+Press Ctrl+C in the server terminal to stop the Java app. The private database may stay running. For a normal restart use only the following commands.
+
+```powershell
+Set-Location "$HOME\Nyaya-Assist"
+.\start.ps1
+```
+
+For a code update, stop the app, check `git status`, then run `git pull --ff-only`, `npm.cmd ci`, `.\build.ps1` and `.\start.ps1`. A rebuild may update legal/manifest.json with locally verified PDF hashes. Review local changes before pulling. For a deliberate index refresh run `.\rebuild-legal.ps1` while the app is stopped and Ollama is running. It replaces legal tables only. Keep the local source and vector caches for retries.
+
+### Troubleshooting
+
+| Symptom | Action |
+|---|---|
+| Missing command or wrong Java version | Reopen PowerShell after editing PATH. Compare java, javac and the Java version reported by Maven. Run setup.ps1 -CheckOnly again. |
+| pgvector compilation fails | Check C:\msys64\ucrt64\bin\gcc.exe and the PostgreSQL 19 files include\server\postgres.h and lib\postgres.lib. Run .\setup-vector.ps1 again after fixing prerequisites. |
+| Port already in use | Check `Get-NetTCPConnection -State Listen -LocalPort 8086,55432,11434`. Stop a duplicate app you started. The project database and Ollama may already own their expected ports. |
+| Download interrupted or model missing | Check `ollama list`. Start Ollama, check internet access and rerun the same setup command. Keep legal/states and legal/vectors.sqlite. |
+| Source checksum or page mismatch | Stop and review the named source. Do not bypass the check. Five known India Code PDFs may change stamps and are checked against reviewed text and page images. Other changes require a new reviewed snapshot. |
+| Legal sources unavailable or indexReady false | Stop the app, run .\rebuild-legal.ps1, check the last failing step and restart after the retrieval tests pass. |
+| Voice unavailable | Check .venv\whisper-small\model.bin, allow microphone access in Chrome and use the loopback URL above. |
+| HTTP 429 during repeated tests | Wait a minute for the local rate limit to reset before retrying. |
+
+The project database, extension and Windows-protected credentials are stored under %LOCALAPPDATA%\NyayaAssist. Do not copy that folder between accounts or delete it to troubleshoot. Never commit secrets, account data, model weights or downloaded PDFs. The [local audit](LOCAL-AUDIT.md) records the tested configuration and known limits. Tests check software behavior and do not establish legal accuracy.
 
 ## Optional Gemini access
 
@@ -41,13 +130,17 @@ Short direct lookups can return the English source immediately. The server cache
 
 Use Chrome on localhost, allow microphone access and click Stop when finished. The draft form also accepts short audio files when recording is blocked.
 
-The regression test in evaluation/ProviderTest.java uses a temporary loopback server and a simulated Gemini method. With the local Windows runtime already extracted, run in a separate PowerShell session.
+## Optional Java regression checks
+
+Run after the build in PowerShell 7. The provider test uses a mock local server on port 18743 and needs no cloud key.
 
 ```powershell
-$cp = ".venv\runtime\BOOT-INF\classes;.venv\runtime\BOOT-INF\lib\*"
+New-Item -ItemType Directory -Force .venv\check | Out-Null
+Push-Location .venv
+try { jar xf ..\backend\target\nyaya-1.0.jar BOOT-INF } finally { Pop-Location }
+$cp = "backend/target/classes;.venv/BOOT-INF/lib/*"
+javac -proc:none -encoding UTF-8 -cp $cp -d .venv/check evaluation/ProviderTest.java evaluation/SafetyTest.java
+java -ea -cp "$cp;.venv/check" nyaya.SafetyTest
 $env:NYAYA_CHAT_PORT = "18743"
-javac -proc:none -encoding UTF-8 -cp $cp -d .venv/check evaluation/ProviderTest.java
-java -ea -cp "$cp;.venv/check" nyaya.ProviderTest
+try { java -ea -cp "$cp;.venv/check" nyaya.ProviderTest } finally { $env:NYAYA_CHAT_PORT=$null }
 ```
-
-Use JDK 22 for this local runtime. The test does not require an API key.

@@ -83,6 +83,11 @@ def verify_citation(code: str, excerpt: str) -> str:
 @mcp.tool()
 def list_sources() -> str:
     """List the official PDFs and indexed section numbers."""
+    with connect() as db:
+        expected={k.upper()+"-"+n:d["sha256"] for k,d in DOCS.items() for n in d["sections"]}
+        actual=dict(db.execute("SELECT code,digest FROM legal_sections s WHERE EXISTS (SELECT 1 FROM legal_chunks c WHERE c.code=s.code)"))
+        if not actual or actual!=expected:
+            raise ValueError("Legal catalog and database differ. Rebuild the index.")
     return json.dumps(DOCS,ensure_ascii=False,separators=(",",":"))
 
 @mcp.tool()

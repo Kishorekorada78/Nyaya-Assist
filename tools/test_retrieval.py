@@ -35,11 +35,13 @@ async def test():
         env={"NYAYA_DB_PASSWORD":os.environ["NYAYA_DB_PASSWORD"]})
     async with stdio_client(spec) as (read,write),ClientSession(read,write) as session:
         await session.initialize()
-        assert {t.name for t in (await session.list_tools()).tools}=={"search_laws","list_sources","get_provision","verify_citation"}
+        assert {t.name for t in (await session.list_tools()).tools}=={"search_laws","list_sources","get_provision","verify_citation","verified_rule"}
         async def call(tool,**args):
             r=await session.call_tool(tool,args)
             assert not r.isError,r.content[0].text
             return json.loads(r.content[0].text)
+        verified=await call("verified_rule",query="Can you guarantee I will win my case?")
+        assert "legal aid" in verified["reply"]
         errors=[]
         for q,expected in cases:
             hits=await call("search_laws",query=q)

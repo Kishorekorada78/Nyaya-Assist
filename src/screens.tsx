@@ -443,7 +443,11 @@ const links = [
 export function Workspace({ path }: { path: string }) {
   const {te}=useLang();
   const [cloudReady,setCloudReady]=useState(false),[cloud,setCloud]=useState(false);
-  useEffect(()=>{api<{gemini:boolean}>("providers").then(x=>setCloudReady(x.gemini)).catch(()=>setCloudReady(false))},[]);
+  const [indexReady,setIndexReady] = useState(false);
+  useEffect(()=>{api<{gemini:boolean;indexReady:boolean}>("providers").then(x=>{
+    setCloudReady(x.gemini);
+    setIndexReady(x.indexReady);
+  }).catch(()=>setCloudReady(false))},[]);
   const [replyLanguage, chooseLanguage] = useState(
     () => localStorage.getItem("nyaya.reply") || "auto",
   );
@@ -508,7 +512,7 @@ export function Workspace({ path }: { path: string }) {
     note("");
     try {
       setPreview({});
-      if (!chatId && !turns.length) {
+      if (indexReady && !chatId && !turns.length) {
         void api<Preview>("preview", { message }).then((source) => {
           if (request.current === seq) setPreview(source);
         }).catch(() => {});

@@ -148,7 +148,17 @@ public class App {
         var u=current(req);if(u==null)throw error(401,"Please log in.");return u.id;
     }
     @GetMapping("/providers") Object providers(){
-        return Map.of("gemini", model.cloudAvailable());
+        return Map.of("gemini", model.cloudAvailable(),"indexReady",indexReady());
+    }
+    boolean indexReady(){
+        try {
+            return Boolean.TRUE.equals(db.queryForObject("""
+                select exists(select 1 from legal_sections s join legal_chunks c using(code)
+                  where s.code='BNSS-179' and vector_dims(c.embedding)=384)
+                  and (select count(*) from legal_sections)=13070
+                  and (select count(*) from legal_chunks)=15048
+                """,Boolean.class));
+        } catch(org.springframework.dao.DataAccessException unavailable){return false;}
     }
     @GetMapping("/me") Object me(HttpServletRequest req){
         User u=current(req);return u==null?Map.of():u;
@@ -225,7 +235,10 @@ public class App {
     }
     record Rename(String title){}
     record Ask(boolean cloud, UUID id,String message,String language,boolean save,List<Map<String,String>> context){}
-    @GetMapping("/laws") Object laws(){return model.legal.call("list_sources",Map.of());}
+    @GetMapping("/laws") Object laws(){
+        if(!indexReady())throw error(503,"Legal index unavailable. Run rebuild-legal.ps1.");
+        return model.legal.call("list_sources",Map.of());
+    }
     @GetMapping("/laws/{code}") Object law(@PathVariable String code){
         if(!code.matches("[a-zA-Z0-9_.:-]{1,80}"))throw error(400,"Invalid provision.");
         var hit=model.legal.call("get_provision",Map.of("code",code));
@@ -250,7 +263,7 @@ public class App {
     @PostMapping("/preview")
     Object preview(@RequestBody Ask ask){
         String q=validate(ask);
-        if(ReplyLanguage.EMERGENCY.matcher(q).find())return Map.of();
+        if(ReplyLanguage.urgentMessage(q)||!indexReady())return Map.of();
         var hits=model.lookup(q);
         if(hits.isEmpty())return Map.of();
         var hit=hits.get(0);

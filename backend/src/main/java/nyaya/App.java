@@ -22,13 +22,6 @@ public class App {
     final JdbcTemplate db;
     final Model model;
     final org.springframework.transaction.support.TransactionTemplate tx;
-    private long windowStart=System.nanoTime();
-    private int attempts;
-    synchronized void checkAuthLimit(){
-        long now=System.nanoTime();
-        if(now-windowStart>60_000_000_000L){windowStart=now;attempts=0;}
-        if(++attempts>30)throw error(429,"Too many attempts. Try again in a minute.");
-    }
     final SecureRandom random=new SecureRandom();
     private final java.util.concurrent.Semaphore dictation = new java.util.concurrent.Semaphore(1);
 
@@ -81,6 +74,15 @@ public class App {
         return ResponseEntity.status(e.getStatusCode()).body(Map.of("error",e.getReason()));
     }
     @org.springframework.context.annotation.Bean
+    static org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer strictText(){
+        return builder -> builder.postConfigurer(mapper -> {
+            var strings = mapper.coercionConfigFor(String.class);
+            for(var shape:List.of("Integer","Float","Boolean"))
+                strings.setCoercion(com.fasterxml.jackson.databind.cfg.CoercionInputShape.valueOf(shape),
+                    com.fasterxml.jackson.databind.cfg.CoercionAction.Fail);
+        });
+    }
+    @org.springframework.context.annotation.Bean
     Filter apiFilter(){
         return (request,response,chain)->{
             var req=(HttpServletRequest)request;
@@ -116,11 +118,29 @@ public class App {
         res.addHeader("Set-Cookie",ResponseCookie.from("nyaya_sid",value).httpOnly(true)
                 .sameSite("Strict").path("/api").maxAge(age).build().toString());
     }
-    record User(long id,String name){}
+    record User(long id,String role){}
+    void audit(long actor,String action){
+        db.update("insert into audit_log(actor,actor_role,action) select id,role,? from accounts where id=?",action,actor);
+    }
+    @GetMapping("/activity") Object activity(){
+        return db.queryForList("select action,count(*) as total from audit_log where occurred > now()-interval '24 hours' group by action order by action");
+    }
+    @GetMapping("/audit") Object auditLog(){
+        return db.queryForList("select occurred,actor,actor_role,action from audit_log order by id desc limit 50");
+    }
+    @ExceptionHandler(Exception.class)
+    ResponseEntity<?> unexpected(Exception ex){
+        if(ex instanceof org.springframework.web.ErrorResponse e && e.getStatusCode().is4xxClientError())
+            return ResponseEntity.status(e.getStatusCode()).body(Map.of("error","Invalid request."));
+        if(ex instanceof org.springframework.http.converter.HttpMessageNotReadableException ||
+           ex instanceof org.springframework.beans.TypeMismatchException)
+            return ResponseEntity.badRequest().body(Map.of("error","Invalid request."));
+        return ResponseEntity.internalServerError().body(Map.of("error","Request failed. Please retry."));
+    }
     User current(HttpServletRequest req){
         var key=cookie(req);
         if(key.isEmpty())return null;
-        return db.query("select a.id,a.name from accounts a join sessions s on s.owner=a.id where token_hash=? and expires>now()",
+        return db.query("select a.id,a.role from accounts a join sessions s on s.owner=a.id where token_hash=? and expires>now()",
             (rs,n)->new User(rs.getLong(1),rs.getString(2)),hash(key)).stream().findFirst()
             .orElseThrow(()->error(401,"Session expired. Log in again."));
     }
@@ -141,15 +161,17 @@ public class App {
     @Transactional
     @PostMapping("/{mode:register|login|forgot}")
     public Object auth(@PathVariable String mode,@RequestBody Credentials c,HttpServletRequest req,HttpServletResponse res){
-        checkAuthLimit();
         String email=Objects.toString(c.email,"").strip().toLowerCase(Locale.ROOT);
         String name=Objects.toString(c.name,"").strip();
+        if(name.length()>100 || name.chars().anyMatch(Character::isISOControl) ||
+           (c.recovery!=null && c.recovery.length()>128) || email.chars().anyMatch(Character::isISOControl))
+            throw error(400,"Invalid account details.");
         if(email.length()>254||!email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")||c.password==null||c.password.length()<8||c.password.length()>256)
             throw error(400,"Enter a valid email and a password of 8–256 characters.");
         String code=token();
         long id;
         if(mode.equals("register")){
-            if(name.isBlank()||name.length()>100)throw error(400,"Enter a valid name.");
+            if(name.isBlank())name="Citizen";
             var ids=db.queryForList("insert into accounts(name,email,password_hash,recovery_hash) values (?,?,?,?) on conflict do nothing returning id",
                 Long.class,name,email,passwords.encode(c.password),hash(code));
             if(ids.isEmpty())throw error(409,"This email is already registered.");
@@ -167,6 +189,7 @@ public class App {
             id=(Long)rows.get(0).get("id");
         }
         db.update("delete from sessions where token_hash=? or expires<=now()",hash(cookie(req)));
+        audit(id,mode.equals("forgot")?"password_reset":mode);
         String sid=token();
         int age=c.remember?2592000:43200;
         db.update("insert into sessions values (?,?,now()+? * interval '1 second')",hash(sid),id,age);
@@ -182,25 +205,52 @@ public class App {
         return db.queryForList("select role,content from messages where chat=? order by id",id);
     }
     @GetMapping("/chats/{id}") Object read(HttpServletRequest req,@PathVariable UUID id){return history(owner(req),id);}
+    @Transactional
     @DeleteMapping("/chats/{id}") Object delete(HttpServletRequest req,@PathVariable UUID id){
-        db.update("delete from chats where id=? and owner=?",id,owner(req));return Map.of();
+        long actor=owner(req);
+        if(db.update("delete from chats where id=? and owner=?",id,actor)==0)
+            throw error(404,"Conversation not found.");
+        audit(actor,"chat_deleted");
+        return Map.of();
     }
-    @PatchMapping("/chats/{id}") Object rename(HttpServletRequest req,@PathVariable UUID id,@RequestBody Map<String,String> body){
-        String title=body.getOrDefault("title","").strip();
-        if(title.isBlank()||title.length()>160)throw error(400,"Use 1–160 characters.");
-        db.update("update chats set title=? where id=? and owner=?",title,id,owner(req));return Map.of();
+    @Transactional
+    @PatchMapping("/chats/{id}") Object rename(HttpServletRequest req,@PathVariable UUID id,@RequestBody Rename body){
+        String title=Objects.toString(body.title,"").strip();
+        if(title.isBlank()||title.length()>160||title.chars().anyMatch(Character::isISOControl))throw error(400,"Use 1–160 characters.");
+        long actor=owner(req);
+        if(db.update("update chats set title=? where id=? and owner=?",title,id,actor)==0)
+            throw error(404,"Conversation not found.");
+        audit(actor,"chat_renamed");
+        return Map.of();
     }
+    record Rename(String title){}
     record Ask(boolean cloud, UUID id,String message,String language,boolean save,List<Map<String,String>> context){}
     @GetMapping("/laws") Object laws(){return model.legal.call("list_sources",Map.of());}
     @GetMapping("/laws/{code}") Object law(@PathVariable String code){
+        if(!code.matches("[a-zA-Z0-9_.:-]{1,80}"))throw error(400,"Invalid provision.");
         var hit=model.legal.call("get_provision",Map.of("code",code));
         if(hit.isNull())throw error(404,"Not indexed.");
         return hit;
     }
+    String validate(Ask ask){
+        String q=Objects.toString(ask.message,"").strip();
+        if(q.isEmpty()||q.length()>3000||ask.message.indexOf(0)>=0 ||
+           (ask.language!=null && !Set.of("auto","te","en","te-Latn","verified","english","telugu","roman","roman-telugu").contains(ask.language)))
+            throw error(400,"Check message and language.");
+        if(ask.context!=null){
+            if(ask.context.size()>6)throw error(400,"Too many turns.");
+            for(var turn:ask.context){
+                if(turn==null || turn.size()!=2 || !List.of("assistant","user").contains(Objects.toString(turn.get("role"),""))
+                   || turn.get("content")==null || turn.get("content").isBlank() || turn.get("content").length()>4000 || turn.get("content").indexOf(0)>=0)
+                    throw error(400,"Invalid conversation context.");
+            }
+        }
+        return q;
+    }
     @PostMapping("/preview")
     Object preview(@RequestBody Ask ask){
-        String q=Objects.toString(ask.message,"").strip();
-        if(q.isEmpty()||q.length()>3000||ReplyLanguage.EMERGENCY.matcher(q).find())return Map.of();
+        String q=validate(ask);
+        if(ReplyLanguage.EMERGENCY.matcher(q).find())return Map.of();
         var hits=model.lookup(q);
         if(hits.isEmpty())return Map.of();
         var hit=hits.get(0);
@@ -210,23 +260,21 @@ public class App {
     @PostMapping("/chat")
     Object answer(HttpServletRequest req,@RequestBody Ask ask){
         var user=current(req);
-        String q=Objects.toString(ask.message,"").strip();
-        if(q.isEmpty()||q.length()>3000)throw error(400,"Enter up to 3000 characters.");
+        String q=validate(ask);
         var turns=new ArrayList<Map<String,Object>>();
         if(ask.id!=null)turns.addAll(history(owner(req),ask.id));
         else if(ask.context!=null)for(var turn:ask.context){
-            String role=turn.get("role"),content=turn.get("content");
-            if(("assistant".equals(role)||"user".equals(role))&&content!=null&&content.length()<=4000)
-                turns.add(Map.of("role",role,"content",content));
+            turns.add(Map.of("role",turn.get("role"),"content",turn.get("content")));
         }
         Model.Result result=model.generate(turns,q,ask.language,ask.cloud);
         String reply=result.text();
         if(ask.save && user!=null){
             UUID id=ask.id==null?UUID.randomUUID():ask.id;
             tx.executeWithoutResult(status->{
-                if(ask.id==null)db.update("insert into chats(id,owner,title) values (?,?,left(?,80))",id,user.id,q);
+                if(ask.id==null)db.update("insert into chats(id,owner,title) values (?,?,'Saved conversation')",id,user.id);
                 else if(db.update("update chats set updated=now() where id=? and owner=?",id,user.id)==0)
                     throw error(404,"Conversation deleted.");
+                audit(user.id,"chat_saved");
                 db.update("insert into messages(chat,role,content) values (?,'user',?),(?,'assistant',?)",id,q,id,reply);
             });
             return Map.of("reply",reply,"id",id,"language",result.language(),"route",result.route());

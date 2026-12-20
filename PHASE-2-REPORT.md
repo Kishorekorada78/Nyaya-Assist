@@ -1,6 +1,20 @@
 # Nyaya Assist Phase 2 verification
 
-Windows local build based on 0a1cb6d · 20 December 2026 · synthetic scenarios
+Windows · tested application commit `1e0a5e0` · 20 December 2026 · synthetic scenarios
+
+## Live multilingual retest
+
+I replayed the 12 questions in the [Phase 2 demo checklist](PHASE-2-DEMO.md) through the frontend proxy at `/api/chat`. Each request used automatic language detection, an empty conversation, saving off and detailed generation off. The response language and first citation matched expectations on **12/12** requests. **11/12** returned exactly the expected citation list.
+
+| Topic | Languages tested | Observed citations |
+|---|---|---|
+| Unpaid salary | Telugu, Hindi, Tamil, English | All four returned COW-17 and COW-45 |
+| FIR refusal | Telugu, Hindi, Tamil, English | All four returned BNSS-173 first. Telugu also returned BNSS-273 |
+| Theft | Telugu, Hindi, Tamil, English | All four returned BNS-303 |
+
+**Open retrieval issue.** The broad Telugu question “పోలీసులు నా ఫిర్యాదు తీసుకోవడం లేదు. నేను ఏం చేయాలి?” produced an extra BNSS-273 citation. A separate follow-up check with “పోలీసులు FIR నమోదు చేయలేదు” returned only BNSS-173. Keep both phrasings for regression testing.
+
+These checks measure language selection and citation routing. The full-suite results below come from the preceding run on the same application code. The documentation update did not change the application or rerun that suite.
 
 ## Scope and evidence
 

@@ -238,7 +238,7 @@ type Provision = {
   text: string;
   url: string;
 };
-function LawText({ code }: { code: string }) {
+function LawText({ code,language }: { code: string; language?: string }) {
   const [law, change] = useState<Provision>();
   const [error, fail] = useState("");
   const { t } = useLang();
@@ -253,7 +253,7 @@ function LawText({ code }: { code: string }) {
       }}
     >
       <summary>
-        {t("Read", "చదవండి")} {code}
+        {language==="te"?"ఆంగ్ల మూల పాఠం":language==="hi"?"मूल अंग्रेज़ी पाठ":language==="ta"?"ஆங்கில மூல உரை":t("Read", "చదవండి")} {code}
       </summary>
       {law ? (
         <>
@@ -398,25 +398,38 @@ function Library() {
     </>
   );
 }
+function answerLanguage(text:string) {
+  const first=text.split("\n\n")[0];
+  if (/[ఀ-౿]/.test(first)) return "te";
+  if (/[ऀ-ॿ]/.test(first)) return "hi";
+  if (/[஀-௿]/.test(first)) return "ta";
+  return "en";
+}
+const sourceLabels = {
+  te: "ఆధారాలు · వర్తింపు, సవరణలు తనిఖీ చేయండి",
+  hi: "स्रोत · लागू शर्तें और संशोधन जाँचें",
+  ta: "ஆதாரங்கள் · பொருந்தும் நிபந்தனைகளையும் திருத்தங்களையும் சரிபார்க்கவும்",
+  en: "Sources · check applicability and amendments",
+};
 function Answer({ content }: { content: string }) {
-  const {t}=useLang();
+  const lang=answerLanguage(content);
   const [answer, ...sources] = content.split(
     "\n\nSources · check applicability and amendments\n",
   );
-  if (!sources.length) return <div>{content}</div>;
+  if (!sources.length) return <div lang={lang}>{content}</div>;
   const parts = sources.join("\n").split("\n");
   return (
-    <div>
+    <div lang={lang}>
       {answer}
-      <h3>{t("Sources · check applicability and amendments","ఆధారాలు · వర్తింపు, మార్పులు తనిఖీ చేయండి")}</h3>
+      <h3>{sourceLabels[lang]}</h3>
       {parts.map((line, i) => {
         const code = line.split(" · ")[0],
           url = parts[i + 1] || "";
         if (
-          !/^(BNSS|BNS|MVA|LSA|CPA|COI|(?:AP|TG)[0-9A-F]{8})-(?:PRE|P?\d+[A-Z]{0,3})$/.test(
+          !/^(BNSS|BNS|MVA|LSA|CPA|COI|COW|(?:AP|TG)[0-9A-F]{8})-(?:PRE|P?\d+[A-Z]{0,3})$/.test(
             code,
           ) ||
-          !/^https:\/\/(cdnbbsr\.s3waas|transport\.rajasthan|www\.legislative|consumeraffairs|indiacode)\.gov\.in\//.test(
+          !/^https:\/\/(cdnbbsr\.s3waas|transport\.rajasthan|www\.legislative|consumeraffairs|www\.labour|indiacode)\.gov\.in\//.test(
             url,
           )
         )
@@ -424,9 +437,9 @@ function Answer({ content }: { content: string }) {
         return (
           <div className="provision" key={i}>
             <a href={url} target="_blank" rel="noreferrer">
-              {line} ↗
+              {lang==="en"?line:code+" · PDF"} ↗
             </a>
-            <LawText code={code} />
+            <LawText code={code} language={lang} />
           </div>
         );
       })}
@@ -453,7 +466,7 @@ export function Workspace({ path }: { path: string }) {
     setIndexReady(x.indexReady);
   }).catch(()=>setCloudReady(false))},[]);
   const [replyLanguage, chooseLanguage] = useState(
-    () => localStorage.getItem("nyaya.reply") || "auto",
+    () => "auto",
   );
   const { t } = useLang(),
     [open, set] = useState(false),
@@ -525,18 +538,18 @@ export function Workspace({ path }: { path: string }) {
           if (request.current === seq) setPreview(source);
         }).catch(() => {});
       }
-      const r = await api<{ id?: string; reply: string; route:string }>("chat", {
+      const r = await api<{ id?: string; reply: string; route:string; language:string }>("chat", {
         id: chatId,
         message,
         save: saving && !!account.id,
         context: chatId ? [] : turns.slice(-6),
-        language: replyLanguage==="auto" && locale!=="en"?locale:replyLanguage, cloud, detailed,
+        language: replyLanguage, cloud, detailed,
       });
       if (seq !== request.current) return;
       if(r.route.startsWith("gemini"))note("Gemini · "+t("Check sources before relying on the answer.","ఆధారాలు తనిఖీ చేయండి."));
       else if(r.route==="extract")note(t("Direct statutory text · local source","చట్టంలోని అసలు పాఠం"));
       else if(cloud)note(t("Local response · Gemini was unavailable or unnecessary.","స్థానిక సమాధానం · Gemini అవసరం లేదు లేదా అందుబాటులో లేదు."));
-      if(read && speechScope === speechVersion.current) speak(r.reply.split("\n\n")[0]);
+      if(read && speechScope === speechVersion.current) speak(r.reply.split("\n\n")[0],r.language);
       select(r.id);
       show([
         ...turns,
@@ -555,8 +568,8 @@ export function Workspace({ path }: { path: string }) {
   );
   const speechVersion = useRef(0);
   useEffect(()=>()=>{ speechVersion.current++; stopSpeaking(); },[path,locale,replyLanguage,read]);
-  function speak(value:string){
-    say(value,replyLanguage==="auto"?locale:replyLanguage.split("-")[0],()=>note(t("Speech unavailable","వాయిస్ అందుబాటులో లేదు")));
+  function speak(value:string,language=answerLanguage(value)){
+    say(value,language.split("-")[0],()=>note(t("Speech unavailable","వాయిస్ అందుబాటులో లేదు")));
   }
   const spoken =
     text.trim() || turns.at(-1)?.content.split("\n\n")[0] || "";
@@ -609,7 +622,7 @@ export function Workspace({ path }: { path: string }) {
             className={!id ? "btn" : page === id ? "selected" : ""}
             onClick={() => {
               reset();
-              if (!id) clearChat();
+              if (!id) { clearChat(); chooseLanguage("auto"); }
             }}
           >
             <Icon />
@@ -834,7 +847,7 @@ export function Workspace({ path }: { path: string }) {
                     {turn.role === "assistant" ? (
                       <>
                         <Answer content={turn.content} />
-                        {turn.content.includes("Sources ·") && (
+                        {turn.content.includes("Sources ·") && answerLanguage(turn.content)==="en" && (
                           <small>{t("AI can misread exceptions. Check the linked law before acting.", "AI మినహాయింపులను తప్పుగా అర్థం చేసుకోవచ్చు. చర్య తీసుకునే ముందు లింక్‌లోని చట్టం చూడండి.")}</small>
                         )}
                       </>
@@ -872,7 +885,7 @@ export function Workspace({ path }: { path: string }) {
                     disabled={busy||listening}
                     onChange={(e) => {
                       chooseLanguage(e.target.value);
-                      localStorage.setItem("nyaya.reply", e.target.value);
+
                     }}
                   >
                     <option value="auto">{t("Auto-detect", "ఆటో")}</option>

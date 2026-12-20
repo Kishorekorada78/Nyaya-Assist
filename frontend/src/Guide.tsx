@@ -334,8 +334,8 @@ export function Guide({
   );
 }
 
-export function Verified({speak}:{speak:(text:string)=>void}) {
-  const { t,locale } = useLang();
+export function Verified({speak}:{speak:(text:string,language?:string)=>void}) {
+  const { t } = useLang();
   const [q, set] = useState(""),
     [reply, show] = useState(""),
     [busy, wait] = useState(false);
@@ -343,8 +343,8 @@ export function Verified({speak}:{speak:(text:string)=>void}) {
     <>
       <p>
         {t(
-          "Ask for an English statutory rule. This search checks the wording against local PDF copies, not the outcome of a case.",
-          "చట్టం గురించి ఆంగ్లంలో అడగండి. స్థానిక PDFతో పాఠం తనిఖీ చేస్తాం. కేసు ఫలితాన్ని అంచనా వేయలేం.",
+          "Ask in your language. Only the original wording is checked against the PDF. Summaries are for guidance.",
+          "మీ భాషలో అడగండి. మూల పాఠాన్ని మాత్రమే పీడీఎఫ్‌తో పోలుస్తాం. సారాంశం అవగాహన కోసం మాత్రమే.",
         )}
       </p>
       <textarea
@@ -362,16 +362,11 @@ export function Verified({speak}:{speak:(text:string)=>void}) {
           wait(true);
           show("");
           try {
-            const result=await api<{reply:string;route:string}>("chat",{message:q,language:"verified",save:false});
+            const result=await api<{reply:string;route:string;language:string}>("chat",{message:q,language:"verified",save:false});
             const text=result.reply;
-            const intro=t("Check this original text with legal aid. It does not predict a result.","మూల పాఠాన్ని న్యాయ సహాయంతో తనిఖీ చేయండి. ఫలితాన్ని అంచనా వేయలేం.");
-            const fallback=t("I could not verify this. Please contact district legal aid.","ధృవీకరించలేకపోయాను. జిల్లా న్యాయ సేవా సంస్థను సంప్రదించండి.");
-            const sections=text.split("\n\n");
-            const localized=result.route==="verified" ?
-              [intro,sections[0].split("\n").slice(1).join("\n"),sections.at(-1)?.split("\n").slice(1).join("\n")].join("\n\n")
-              : result.route==="safety"?text:fallback;
-            show(locale==="en"?text:localized);
-            if(localStorage.getItem("nyaya.read")==="1") speak(result.route==="verified"?intro:localized);
+            show(text);
+            if(localStorage.getItem("nyaya.read")==="1")
+              speak(text.split("\n\n")[0],result.language);
           } catch {
             show(
               t("Verification unavailable. Contact district legal aid.","ధృవీకరణ అందుబాటులో లేదు. జిల్లా న్యాయ సహాయం పొందండి."),

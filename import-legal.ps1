@@ -13,6 +13,6 @@ try {
   & "$pg\pg_restore.exe" @conn -U nyaya_app --single-transaction --no-owner --no-acl .\legal-only.dump
   if($LASTEXITCODE){throw 'Import failed. Check the pgvector installation.'}
   $counts=& "$pg\psql.exe" @conn -X -U nyaya_app -At -c 'select (select count(*) from legal_sections),(select count(*) from legal_chunks)'
-  if($counts -ne '13070|15048'){throw 'Unexpected record counts. Check the database.'}
+  if($counts -ne '13072|15054'){throw 'Unexpected record counts. Check the database.'}
   Write-Output 'Verified 13,070 legal records and 15,048 embeddings.'
 } finally { $env:PGPASSWORD=$oldPassword }

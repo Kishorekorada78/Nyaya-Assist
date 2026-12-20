@@ -75,7 +75,7 @@ def publish(snapshot=None):
                 vector=cache.execute('select v from vectors where k=?',(h,)).fetchone()[0]
                 copy.write_row((code,pos,text,prompt+' '+text,vector))
         assert cur.execute('select count(distinct code) from next_chunks').fetchone()[0]==len(allrows)
-        if snapshot is not None and (len(allrows),cur.execute('select count(*) from next_chunks').fetchone()[0])!=(13070,15048):
+        if snapshot is not None and (len(allrows),cur.execute('select count(*) from next_chunks').fetchone()[0])!=(13072,15054):
             raise ValueError('Unexpected snapshot dimensions')
         cur.execute("DELETE FROM legal_sections")
         cur.execute("INSERT INTO legal_sections SELECT * FROM next_sections")

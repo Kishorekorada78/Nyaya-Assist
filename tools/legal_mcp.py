@@ -102,11 +102,22 @@ def list_sources() -> str:
             raise ValueError("Legal catalog and database differ. Rebuild the index.")
     return json.dumps(DOCS,ensure_ascii=False,separators=(",",":"))
 
+def wage_query(query):
+    """Only route payment timing and unpaid wage claims to the two indexed sections."""
+    import unicodedata
+    q=unicodedata.normalize("NFC",query.casefold()).replace("\u200c","").replace("\u200d","")
+    if re.search(r"\b(?:salary|salaries|wages?|paycheck|paycheque|payday|jitham|jeetham|jitam|jeetam|vetanam|sambalam|tankhwa[h]?)\b|జీత|వేతన|కూలి|तनख|वेतन|मजदूरी|मज़दूरी|सैलरी|पगार|சம்பள|ஊதிய|கூலி",q) is None:
+        return False
+    if re.search(r"minimum|deduct|tax|increment|raise|bonus|overtime|pension|loan|slip|theft of|కనీస|కోత|పన్ను|न्यूनतम|कटौती|कर योग्य|குறைந்தபட்ச|பிடித்த|வரி",q):
+        return False
+    return bool(re.search(r"unpaid|not (?:been )?(?:paid|received|getting|paying)|hasn.t paid|haven.t (?:been paid|received)|withheld|delay|pending|overdue|owes|salary due|wage theft|when|deadline|late\b|claim|didn.t pay|no salary|never paid|refuses? to pay|ivva|raaled|raledu|rav(at|ad)|ఇవ్వ|చెల్లించ|రాలే|రావడం|రావట్లే|బకాయి|ఎప్పుడు|ఆపేశ|ఆలస్య|నెలల|नहीं|नही |बकाया|कब|रोक|देरी|महीने|தரவில்லை|கொடுக்க|வழங்க|வரவில்லை|கிடைக்க|நிலுவை|எப்போது|தாமத|மாத",q))
+
 @mcp.tool()
 def search_laws(query: str) -> str:
     """Find up to two Indian statutory provisions using exact, lexical and semantic retrieval."""
     if not 0<len(query.strip())<=3800: return "[]"
     q=normalize(query)
+    q=re.sub(r"\bcode on wages(?:,?\s*2019)?\b","cow",q)
     q=re.sub(r"\bmotor vehicles? act\b","mva",q)
     q=re.sub(r"\blegal services authorities act\b","lsa",q)
     q=re.sub(r"\bbharatiya nagarik suraksha sanhita\b","bnss",q)
@@ -122,10 +133,13 @@ def search_laws(query: str) -> str:
     article=re.search(r"\b(?:article|art\.?)\s*(\d{1,4}[a-z]{0,3})\b",q)
     if article:return exact_result("coi-"+article[1])
     if 'preamble' in q:return exact_result('coi-pre')
-    exact=re.search(r"\b(bnss|bns|mva|lsa|coi|cpa)\s*[-:§]?\s*(?:section|sec\.?)?\s*(\d{1,4}[a-z]{0,3})\b",q)
-    reverse=re.search(r"(?:section|sec\.?|§)\s*(\d+[a-z]?)\s+(?:of\s+)?(?:the\s+)?(bnss|bns|mva|lsa|coi|cpa)\b",q)
+    exact=re.search(r"\b(bnss|bns|mva|lsa|coi|cpa|cow)\s*[-:§]?\s*(?:section|sec\.?)?\s*(\d{1,4}[a-z]{0,3})\b",q)
+    reverse=re.search(r"(?:section|sec\.?|§)\s*(\d+[a-z]?)\s+(?:of\s+)?(?:the\s+)?(bnss|bns|mva|lsa|coi|cpa|cow)\b",q)
     if exact or reverse:
         return exact_result("-".join(exact.groups() if exact else reversed(reverse.groups())))
+    if wage_query(query):
+        # Both hits come from the indexed PDF and undergo the normal citation check.
+        return json.dumps([item for code in ("COW-17","COW-45") if (item:=take(code))])
     words=set(re.findall("[a-z0-9]+",q))
     state=None
     ap=bool(re.search(r'\b(?:andhra pradesh|ap|a\.p\.)\b',q))

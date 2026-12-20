@@ -62,6 +62,16 @@ def central():
     for k in ['mva','lsa']:
         docs[k]=PILOT[k]
         rows.extend(extract(k,PILOT[k]))
+    spec=json.loads((ROOT/'snapshot.json').read_text(encoding='utf8'))['cow']
+    file=ROOT/'cow.pdf'
+    if sha(file.read_bytes())!=spec['sha256']:raise ValueError('Code on Wages PDF changed')
+    ps=pages(file)
+    d=docs['cow']=dict(**spec,title='Code on Wages, 2019',sections={},pages=len(ps),jurisdiction='India',retrieved='2026-12-20')
+    for n,page,title in [(17,9,'Time limit for payment of wages'),(45,20,'Claims under Code and procedure thereof')]:
+        text=tidy(ps[page-1])
+        start=text.index(f'{n}. (1) ')
+        end=text.index(f' {n+1}. ',start)
+        rows.append(make('cow',d,n,title,page,text[start:end]))
     return docs,rows
 
 def chunks(rows):

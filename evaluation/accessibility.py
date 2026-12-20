@@ -21,7 +21,7 @@ with sync_playwright() as pw, TemporaryDirectory(dir=".venv",ignore_cleanup_erro
         page.locator('.top select').select_option(lang)
         page.wait_for_function("k=>localStorage.lang===k",arg=lang)
         path=out/f'chat-{lang}.json'
-        subprocess.run(['node','node_modules/lighthouse/cli/index.js',url,f'--port={port}','--disable-storage-reset','--only-categories=accessibility','--output=json','--output-path='+str(path),'--quiet'],check=True)
+        subprocess.run(['node','frontend/node_modules/lighthouse/cli/index.js',url,f'--port={port}','--disable-storage-reset','--only-categories=accessibility','--output=json','--output-path='+str(path),'--quiet'],check=True)
         data=json.loads(path.read_text('utf8'))
         score=data['categories']['accessibility']['score']
         print(lang,score, [k for k,v in data['audits'].items() if v['score']==0],flush=True)

@@ -57,15 +57,21 @@ enum ReplyLanguage {
     }
     // Script checks are presentation safeguards, not legal or translation validation.
     boolean accepts(String answer){
-        if(this==HI || this==TA) {
-            var script=this==HI?Character.UnicodeScript.DEVANAGARI:Character.UnicodeScript.TAMIL;
-            return answer.codePoints().filter(c->Character.UnicodeScript.of(c)==script).count()>=6;
+        if(this==HI || this==TA || this==TE) {
+            var script=switch(this){
+                case HI -> Character.UnicodeScript.DEVANAGARI;
+                case TA -> Character.UnicodeScript.TAMIL;
+                default -> Character.UnicodeScript.TELUGU;
+            };
+            long nativeLetters=answer.codePoints().filter(Character::isLetter)
+                .filter(c->Character.UnicodeScript.of(c)==script).count();
+            // Allow acronyms like FIR but reject an English answer with a regional prefix.
+            return nativeLetters>=4 && nativeLetters*2>answer.codePoints().filter(Character::isLetter).count();
         }
         if(answer.codePoints().filter(Character::isLetter).anyMatch(c->
                 Character.UnicodeScript.of(c)!=Character.UnicodeScript.LATIN &&
                 Character.UnicodeScript.of(c)!=Character.UnicodeScript.TELUGU))return false;
         long telugu=TELUGU.matcher(answer).results().count();
-        if(this==TE)return telugu>=6;
         if(telugu!=0)return false;
         if(this==EN)return true;
         return ROMAN_CUES.matcher(answer).find() ||

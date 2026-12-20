@@ -163,9 +163,9 @@
   "मिटाकर फिर शुरू करें",
   "அழித்து மீண்டும் தொடங்கு"
  ],
- "Ask for an English statutory rule. This search checks the wording against local PDF copies, not the outcome of a case.": [
-  "कानूनी नियम पूछें। आधिकारिक मूल पाठ अंग्रेज़ी में दिखेगा।",
-  "சட்ட விதியைக் கேளுங்கள். அதிகாரப்பூர்வ மூல உரை ஆங்கிலத்தில் வரும்."
+ "Ask in your language. Only the original wording is checked against the PDF. Summaries are for guidance.": [
+  "अपनी भाषा में पूछें। केवल मूल पाठ का पीडीएफ से मिलान होता है। सारांश मार्गदर्शन के लिए है।",
+  "உங்கள் மொழியில் கேளுங்கள். மூல உரை மட்டுமே ஆவணத்துடன் ஒப்பிடப்படுகிறது. சுருக்கம் வழிகாட்டுவதற்காக மட்டுமே."
  ],
  "Checking PDF…": [
   "PDF जाँच रहे हैं…",

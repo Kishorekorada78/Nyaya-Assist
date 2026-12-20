@@ -44,7 +44,7 @@ if ($WithVoice) {
     & $python -c "from huggingface_hub import snapshot_download; snapshot_download('Systran/faster-whisper-small',local_dir='.venv/whisper-small',allow_patterns=['config.json','tokenizer.json','vocabulary.txt','model.bin'])"
     if ($LASTEXITCODE) {throw 'Whisper download failed'}
 }
-npm.cmd ci
+npm.cmd --prefix frontend ci
 if ($LASTEXITCODE) {throw 'npm ci failed'}
 & .\build.ps1
 try {Invoke-RestMethod http://127.0.0.1:11434/api/tags -TimeoutSec 3 | Out-Null}

@@ -30,5 +30,9 @@
   "states/eng.traineddata": {
     "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/eng.traineddata",
     "sha256": "7D4322BD2A7749724879683FC3912CB542F19906C83BCC1A52132556427170B2"
+  },
+  "cow": {
+    "url": "https://www.labour.gov.in/static/uploads/2025/06/c328da14bbb15fc4ad571dc33e7a4ab3.pdf",
+    "sha256": "0D17B967A528DA2D6B827655BA9A701DC15D78B4D4F58B9BBC21D6789A680C85"
   }
 }

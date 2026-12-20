@@ -12,5 +12,5 @@ if (!$maven) {
 if (!$maven) {throw 'Install Maven and add mvn.cmd to PATH'}
 & $maven -q -f backend/pom.xml package
 if ($LASTEXITCODE) {throw 'Backend build failed'}
-npm.cmd run build
+npm.cmd --prefix frontend run build
 if ($LASTEXITCODE) {throw 'Frontend build failed'}

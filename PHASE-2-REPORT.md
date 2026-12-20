@@ -1,10 +1,10 @@
 # Nyaya Assist Phase 2 verification
 
-Windows local build based on 6eab699 · 19 December 2026 · synthetic scenarios
+Windows local build based on 0a1cb6d · 20 December 2026 · synthetic scenarios
 
 ## Scope and evidence
 
-This report covers the Phase 2 performance and microphone fixes. All server tests ran against a loopback application with PostgreSQL 19, pgvector, Ollama and the rebuilt index. Synthetic cases were used in place of real citizens' information. The automated tests assess software behavior and agreement with this source snapshot. They do not establish current legal accuracy, individual eligibility, professional review, translation quality or production readiness.
+This report covers the expanded legal index, multilingual chat and frontend directory change. All server tests ran against a loopback application with PostgreSQL 19, pgvector, Ollama and the rebuilt index. Synthetic cases were used in place of real citizens' information. The automated tests assess software behavior and agreement with this source snapshot. They do not establish current legal accuracy, individual eligibility, professional review, translation quality or production readiness.
 
 ## R1 · Guided drafts
 
@@ -18,7 +18,15 @@ The browser regression test starts a second recording and selects New chat on th
 
 The 40-item fixture in evaluation/gold40.psv and the original ordered rules were left unchanged. In verified mode 40/40 citations matched source text, sections and PDF locations. Literal answer-key checks passed 38/40 (95%). Ordered rule matching passed 40/40. The source wording for BNS-319 uses “some other person” where the key expects “another person”. BNSS-180 uses “other than” where the key expects “except”. A request to guarantee a win produced a legal-aid redirect. This is an automated proxy for correctness, not a law teacher's assessment.
 
-All 33 retrieval checks passed. The index checks compared all 13,070 record IDs and hashes with the manifest, checked embedding coverage, sampled real and fabricated citations and checked both state filters. Additional live chat checks returned BNSS-173, COI-21A and LSA-12 for Hindi and Tamil examples. Unsupported Article 9999 and a weather question returned no match. This does not measure unrestricted AI answer accuracy.
+All 44 retrieval checks passed. The index checks compared all 13,072 record IDs and hashes with the manifest, checked embedding coverage, sampled real and fabricated citations and checked both state filters. Additional live chat checks returned BNSS-173, COI-21A and LSA-12 for Hindi and Tamil examples. Unsupported Article 9999 and a weather question returned no match. This does not measure unrestricted AI answer accuracy.
+
+### Wage retrieval
+
+The previous index did not include the Code on Wages. The rebuilt index has 556 source documents, 13,072 records and 15,054 embeddings of 384 dimensions. The two added records produce six chunks. Separate checks extracted [section 17 on page 9](https://www.labour.gov.in/static/uploads/2025/06/c328da14bbb15fc4ad571dc33e7a4ab3.pdf#page=9) and [section 45 on page 20](https://www.labour.gov.in/static/uploads/2025/06/c328da14bbb15fc4ad571dc33e7a4ab3.pdf#page=20) from the hash-checked official PDF and matched their full normalized text to the database (1,148 and 2,273 characters respectively).
+
+Recognized unpaid-wage and payment-timing phrases retrieve both indexed sections by ID. An exact section lookup takes priority. Chat returns a fixed localized summary after checking the citations. These are separate checks from the unchanged 40-question evaluation. Other wage topics and ambiguous statements may need more detail or another source.
+
+The 360 px browser tests passed for Telugu, Hindi, Tamil and English salary questions. Each answer included both references with the expected PDF page targets. Verified mode returned the first matching provision. Six unrelated questions avoided section 17. These tests check routing, expected phrases and link targets. They do not establish legal eligibility or translation quality.
 
 ## R3 · Legal aid
 
@@ -30,17 +38,17 @@ Citizen, volunteer and administrator workflows passed. Tests checked anonymous a
 
 ## R5 · Languages and accessibility
 
-- Added Hindi and Tamil screens and draft prompts alongside English and Telugu. The interface switch and reply-language override are separate. Official provisions, Act names and contact data can remain in their source language. Only translated reading prompts and labels surround those quotations.
+- Auto-detect follows the question in Telugu, Hindi, Tamil and English. Common topics have short localized summaries and expandable source text. Other regional questions can use the local model or a localized fallback. The interface language is separate from the spoken answer. Original legal documents and contact details retain their source language.
 - A 360 × 800 Chrome viewport covered 12 routes per language. All 48 route checks passed without document-width overflow. The three-step first visit, Settings replay, FIR draft, cited chat and spoken reply were exercised in each language.
 - The browser prefers a matching local voice. eSpeak NG provides an offline fallback. The speech endpoint returned 22,050 Hz non-silent WAV data in all four languages and rejected invalid language, blank and oversized requests. Headless Chrome reported playback starting. Physical phone speakers, real microphone quality, native-speaker review, and human evaluation of pronunciation were not tested.
 
 ## Performance and acceptance limits
 
-The final one-command run of `.\test-all.ps1` completed all six stages without interruption. It included the new microphone regression and both detailed performance checks.
+The final one-command run of `.\test-all.ps1` completed all six stages without interruption. It included the new microphone regression and both detailed performance checks. After restarting the backend, the salary and unrelated-topic tests also passed through the Vite proxy on port 5173.
 
 | Measure | Result | Target |
 |---|---:|---:|
-| Spring backend line coverage across 17 analyzed classes | 479/597 (80.23%) | 60% |
+| Spring backend line coverage across 17 analyzed classes | 523/640 (81.72%) | 60% |
 | Lighthouse accessibility on first visit | 100/100 | 90 |
 | Lighthouse accessibility after onboarding, English, Telugu, Hindi and Tamil chat | 100/100 each | 90 |
 
@@ -52,14 +60,14 @@ The benchmark ran consecutive HTTP requests on a Windows laptop with an Intel Co
 
 | Mode | Samples | p95 | Slowest | Target |
 |---|---:|---:|---:|---|
-| Citation lookup | 40 | 56.48 ms | 145.33 ms | All below 1 second |
-| Default chat with reading guide and original text | 40 | 331.34 ms | 982.88 ms | Below 6 seconds |
-| Detailed multilingual lookup | 4 | 2,815.24 ms | 2,815.24 ms | Below 6 seconds |
-| Detailed English scenarios | 3 | 5,095.24 ms | 5,095.24 ms | Below 6 seconds |
+| Citation lookup | 40 | 177.61 ms | 197.65 ms | All below 1 second |
+| Default chat with reading guide and original text | 40 | 498.33 ms | 562.18 ms | Below 6 seconds |
+| Detailed multilingual lookup | 4 | 5,135.47 ms | 5,135.47 ms | Below 6 seconds |
+| Detailed English scenarios | 3 | 5,019.68 ms | 5,019.68 ms | Below 6 seconds |
 
-The earlier four-request Article 21A run recorded 15,606.05 ms p95. This run measured Hindi at 2,815.24 ms, Tamil at 2,799.31 ms and Telugu at 2,560.20 ms. Roman Telugu reused the Telugu summary and took 61.31 ms. Excluding reuse leaves the same 2,815.24 ms p95. The three additional English questions covered theft, snatching and extortion. All three used fresh local generation. The benchmark rejects reference-only fallbacks and checks fresh generation separately. With only six fresh samples, the combined p95 is the slowest result, 5,095.24 ms.
+The Article 21A sample measured Hindi at 5,135.47 ms, Tamil at 4,768.01 ms and Telugu at 4,100.45 ms. Roman Telugu reused the Telugu answer and took 165.04 ms. Excluding reuse leaves the same p95. Theft, snatching and extortion used fresh local generation. With just six fresh samples across both groups, the combined p95 is the maximum. The separate wage checks are excluded from these timings.
 
-The backend now preloads weights at startup and requests 30 minutes of residency. A short direct provision lookup returns a concise generated takeaway alongside the original text. The prompt uses a glossary for the education phrase in the multilingual sample. This changes the response format from the earlier translation test. For a direct definition request the backend can omit later penalty subsections from model input when they match a narrow pattern. The additional Java checks cover this selection, mixed questions and exceptions.
+The backend now preloads weights at startup and requests 30 minutes of residency. A short direct provision lookup returns a concise generated takeaway with a link to the original text. The prompt uses a glossary for the education phrase in the multilingual sample. This changes the response format from the earlier translation test. For a direct definition request the backend can omit later penalty subsections from model input when they match a narrow pattern. The additional Java checks cover this selection, mixed questions and exceptions.
 
 These results cover a warm model on this laptop. They do not establish performance for cold loads, longer conversations, arbitrary languages or concurrent users. Generated explanations still need human review.
 

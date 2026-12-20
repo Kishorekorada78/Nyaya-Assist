@@ -155,8 +155,8 @@ public class App {
             return Boolean.TRUE.equals(db.queryForObject("""
                 select exists(select 1 from legal_sections s join legal_chunks c using(code)
                   where s.code='BNSS-179' and vector_dims(c.embedding)=384)
-                  and (select count(*) from legal_sections)=13070
-                  and (select count(*) from legal_chunks)=15048
+                  and (select count(*) from legal_sections)=13072
+                  and (select count(*) from legal_chunks)=15054
                 """,Boolean.class));
         } catch(org.springframework.dao.DataAccessException unavailable){return false;}
     }

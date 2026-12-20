@@ -1819,6 +1819,18 @@
    "21": 17
   }
  },
+ "cow": {
+  "url": "https://www.labour.gov.in/static/uploads/2025/06/c328da14bbb15fc4ad571dc33e7a4ab3.pdf",
+  "sha256": "0D17B967A528DA2D6B827655BA9A701DC15D78B4D4F58B9BBC21D6789A680C85",
+  "title": "Code on Wages, 2019",
+  "sections": {
+   "17": "Time limit for payment of wages",
+   "45": "Claims under Code and procedure thereof"
+  },
+  "pages": 29,
+  "jurisdiction": "India",
+  "retrieved": "2026-12-20"
+ },
  "ap346f99a2": {
   "title": "The Andhra Pradesh Promotion of Social Audit and Prevention of Corrupt Practices Act, 2012.",
   "url": "https://indiacode.gov.in/server/api/core/bitstreams/346f99a2-fc81-4079-9a17-468369f779ee/content",

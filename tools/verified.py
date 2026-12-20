@@ -20,7 +20,7 @@ def pages(act, digest):
 
 def extract(hit):
     act, number = hit['code'].lower().split('-')
-    if act not in {'bns','bnss','cpa','mva','lsa'} or not number.isdigit():
+    if act not in {'bns','bnss','cpa','mva','lsa','cow'} or not number.isdigit():
         return None
     pdf = pages(act, hit['sha256'])
     i = hit['page'] - 1

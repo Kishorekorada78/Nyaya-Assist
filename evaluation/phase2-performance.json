@@ -1,550 +1,550 @@
 {
   "citation": {
     "n": 40,
-    "p95_ms": 56.48,
-    "max_ms": 145.33,
+    "p95_ms": 177.61,
+    "max_ms": 197.65,
     "samples": [
       {
         "code": "BNS-303",
         "language": "en",
-        "ms": 86.35,
+        "ms": 149.61,
         "route": "lookup"
       },
       {
         "code": "BNS-304",
         "language": "en",
-        "ms": 33.17,
+        "ms": 99.51,
         "route": "lookup"
       },
       {
         "code": "BNS-308",
         "language": "en",
-        "ms": 50.13,
+        "ms": 108.45,
         "route": "lookup"
       },
       {
         "code": "BNS-309",
         "language": "en",
-        "ms": 46.19,
+        "ms": 109.08,
         "route": "lookup"
       },
       {
         "code": "BNS-310",
         "language": "en",
-        "ms": 46.0,
+        "ms": 111.81,
         "route": "lookup"
       },
       {
         "code": "BNS-316",
         "language": "en",
-        "ms": 48.37,
+        "ms": 197.65,
         "route": "lookup"
       },
       {
         "code": "BNS-318",
         "language": "en",
-        "ms": 47.9,
+        "ms": 94.53,
         "route": "lookup"
       },
       {
         "code": "BNS-319",
         "language": "en",
-        "ms": 47.67,
+        "ms": 86.73,
         "route": "lookup"
       },
       {
         "code": "BNS-324",
         "language": "en",
-        "ms": 44.24,
+        "ms": 97.7,
         "route": "lookup"
       },
       {
         "code": "BNS-329",
         "language": "en",
-        "ms": 49.51,
+        "ms": 94.27,
         "route": "lookup"
       },
       {
         "code": "BNS-336",
         "language": "en",
-        "ms": 34.56,
+        "ms": 94.89,
         "route": "lookup"
       },
       {
         "code": "BNS-351",
         "language": "en",
-        "ms": 37.33,
+        "ms": 96.49,
         "route": "lookup"
       },
       {
         "code": "BNS-356",
         "language": "en",
-        "ms": 33.46,
+        "ms": 79.66,
         "route": "lookup"
       },
       {
         "code": "BNS-78",
         "language": "en",
-        "ms": 49.0,
+        "ms": 100.82,
         "route": "lookup"
       },
       {
         "code": "BNS-75",
         "language": "en",
-        "ms": 46.23,
+        "ms": 186.76,
         "route": "lookup"
       },
       {
         "code": "BNS-77",
         "language": "en",
-        "ms": 44.27,
+        "ms": 97.42,
         "route": "lookup"
       },
       {
         "code": "BNS-85",
         "language": "en",
-        "ms": 48.03,
+        "ms": 82.75,
         "route": "lookup"
       },
       {
         "code": "BNS-86",
         "language": "en",
-        "ms": 46.37,
+        "ms": 106.06,
         "route": "lookup"
       },
       {
         "code": "BNS-126",
         "language": "en",
-        "ms": 47.89,
+        "ms": 92.08,
         "route": "lookup"
       },
       {
         "code": "BNS-127",
         "language": "en",
-        "ms": 45.88,
+        "ms": 94.28,
         "route": "lookup"
       },
       {
         "code": "BNS-281",
         "language": "en",
-        "ms": 33.02,
+        "ms": 108.15,
         "route": "lookup"
       },
       {
         "code": "BNS-285",
         "language": "en",
-        "ms": 45.68,
+        "ms": 94.33,
         "route": "lookup"
       },
       {
         "code": "BNS-317",
         "language": "en",
-        "ms": 46.52,
+        "ms": 106.85,
         "route": "lookup"
       },
       {
         "code": "BNS-325",
         "language": "en",
-        "ms": 48.03,
+        "ms": 105.63,
         "route": "lookup"
       },
       {
         "code": "BNS-146",
         "language": "en",
-        "ms": 47.82,
+        "ms": 91.1,
         "route": "lookup"
       },
       {
         "code": "BNSS-173",
         "language": "en",
-        "ms": 46.37,
+        "ms": 93.71,
         "route": "lookup"
       },
       {
         "code": "BNSS-173",
         "language": "en",
-        "ms": 48.22,
+        "ms": 95.72,
         "route": "lookup"
       },
       {
         "code": "BNSS-173",
         "language": "en",
-        "ms": 47.53,
+        "ms": 92.58,
         "route": "lookup"
       },
       {
         "code": "BNSS-174",
         "language": "en",
-        "ms": 45.52,
+        "ms": 91.12,
         "route": "lookup"
       },
       {
         "code": "BNSS-179",
         "language": "en",
-        "ms": 47.97,
+        "ms": 177.61,
         "route": "lookup"
       },
       {
         "code": "BNSS-179",
         "language": "en",
-        "ms": 47.06,
+        "ms": 78.29,
         "route": "lookup"
       },
       {
         "code": "BNSS-180",
         "language": "en",
-        "ms": 47.27,
+        "ms": 102.87,
         "route": "lookup"
       },
       {
         "code": "BNSS-181",
         "language": "en",
-        "ms": 46.11,
+        "ms": 92.87,
         "route": "lookup"
       },
       {
         "code": "BNSS-38",
         "language": "en",
-        "ms": 47.95,
+        "ms": 91.62,
         "route": "lookup"
       },
       {
         "code": "BNSS-47",
         "language": "en",
-        "ms": 145.33,
+        "ms": 80.04,
         "route": "lookup"
       },
       {
         "code": "BNSS-48",
         "language": "en",
-        "ms": 56.48,
+        "ms": 82.32,
         "route": "lookup"
       },
       {
         "code": "BNSS-58",
         "language": "en",
-        "ms": 46.44,
+        "ms": 81.83,
         "route": "lookup"
       },
       {
         "code": "BNSS-43",
         "language": "en",
-        "ms": 50.39,
+        "ms": 102.33,
         "route": "lookup"
       },
       {
         "code": "BNSS-46",
         "language": "en",
-        "ms": 42.22,
+        "ms": 91.18,
         "route": "lookup"
       },
       {
         "code": "BNSS-56",
         "language": "en",
-        "ms": 47.56,
+        "ms": 94.45,
         "route": "lookup"
       }
     ]
   },
   "chat": {
     "n": 40,
-    "p95_ms": 331.34,
-    "max_ms": 982.88,
+    "p95_ms": 498.33,
+    "max_ms": 562.18,
     "samples": [
       {
         "code": "BNS-303",
         "language": "en",
-        "ms": 333.5,
+        "ms": 562.18,
         "route": "extract"
       },
       {
         "code": "BNS-304",
         "language": "en",
-        "ms": 230.79,
+        "ms": 313.17,
         "route": "extract"
       },
       {
         "code": "BNS-308",
         "language": "en",
-        "ms": 253.66,
+        "ms": 350.95,
         "route": "extract"
       },
       {
         "code": "BNS-309",
         "language": "en",
-        "ms": 255.35,
+        "ms": 418.35,
         "route": "extract"
       },
       {
         "code": "BNS-310",
         "language": "en",
-        "ms": 311.25,
+        "ms": 358.07,
         "route": "extract"
       },
       {
         "code": "BNS-316",
         "language": "en",
-        "ms": 248.15,
+        "ms": 358.11,
         "route": "extract"
       },
       {
         "code": "BNS-318",
         "language": "en",
-        "ms": 317.77,
+        "ms": 346.31,
         "route": "extract"
       },
       {
         "code": "BNS-319",
         "language": "en",
-        "ms": 228.71,
+        "ms": 415.59,
         "route": "extract"
       },
       {
         "code": "BNS-324",
         "language": "en",
-        "ms": 982.88,
+        "ms": 300.74,
         "route": "extract"
       },
       {
         "code": "BNS-329",
         "language": "en",
-        "ms": 322.86,
+        "ms": 291.51,
         "route": "extract"
       },
       {
         "code": "BNS-336",
         "language": "en",
-        "ms": 255.97,
+        "ms": 525.16,
         "route": "extract"
       },
       {
         "code": "BNS-351",
         "language": "en",
-        "ms": 329.05,
+        "ms": 314.78,
         "route": "extract"
       },
       {
         "code": "BNS-356",
         "language": "en",
-        "ms": 264.49,
+        "ms": 334.84,
         "route": "reference"
       },
       {
         "code": "BNS-78",
         "language": "en",
-        "ms": 242.65,
+        "ms": 329.64,
         "route": "extract"
       },
       {
         "code": "BNS-75",
         "language": "en",
-        "ms": 304.71,
+        "ms": 319.74,
         "route": "extract"
       },
       {
         "code": "BNS-77",
         "language": "en",
-        "ms": 253.08,
+        "ms": 300.66,
         "route": "extract"
       },
       {
         "code": "BNS-85",
         "language": "en",
-        "ms": 248.74,
+        "ms": 292.54,
         "route": "extract"
       },
       {
         "code": "BNS-86",
         "language": "en",
-        "ms": 222.64,
+        "ms": 352.3,
         "route": "extract"
       },
       {
         "code": "BNS-126",
         "language": "en",
-        "ms": 233.04,
+        "ms": 326.31,
         "route": "extract"
       },
       {
         "code": "BNS-127",
         "language": "en",
-        "ms": 258.37,
+        "ms": 290.82,
         "route": "extract"
       },
       {
         "code": "BNS-281",
         "language": "en",
-        "ms": 241.96,
+        "ms": 327.52,
         "route": "extract"
       },
       {
         "code": "BNS-285",
         "language": "en",
-        "ms": 256.16,
+        "ms": 289.36,
         "route": "extract"
       },
       {
         "code": "BNS-317",
         "language": "en",
-        "ms": 246.81,
+        "ms": 324.13,
         "route": "extract"
       },
       {
         "code": "BNS-325",
         "language": "en",
-        "ms": 244.49,
+        "ms": 447.92,
         "route": "extract"
       },
       {
         "code": "BNS-146",
         "language": "en",
-        "ms": 302.05,
+        "ms": 498.33,
         "route": "extract"
       },
       {
         "code": "BNSS-173",
         "language": "en",
-        "ms": 253.61,
+        "ms": 315.09,
         "route": "extract"
       },
       {
         "code": "BNSS-173",
         "language": "en",
-        "ms": 309.85,
+        "ms": 497.76,
         "route": "extract"
       },
       {
         "code": "BNSS-173",
         "language": "en",
-        "ms": 220.68,
+        "ms": 326.42,
         "route": "extract"
       },
       {
         "code": "BNSS-174",
         "language": "en",
-        "ms": 330.11,
+        "ms": 329.24,
         "route": "extract"
       },
       {
         "code": "BNSS-179",
         "language": "en",
-        "ms": 266.44,
+        "ms": 350.23,
         "route": "extract"
       },
       {
         "code": "BNSS-179",
         "language": "en",
-        "ms": 256.95,
+        "ms": 327.77,
         "route": "extract"
       },
       {
         "code": "BNSS-180",
         "language": "en",
-        "ms": 242.27,
+        "ms": 339.73,
         "route": "extract"
       },
       {
         "code": "BNSS-181",
         "language": "en",
-        "ms": 225.19,
+        "ms": 316.8,
         "route": "extract"
       },
       {
         "code": "BNSS-38",
         "language": "en",
-        "ms": 331.34,
+        "ms": 338.34,
         "route": "extract"
       },
       {
         "code": "BNSS-47",
         "language": "en",
-        "ms": 225.6,
+        "ms": 339.31,
         "route": "extract"
       },
       {
         "code": "BNSS-48",
         "language": "en",
-        "ms": 256.28,
+        "ms": 343.44,
         "route": "extract"
       },
       {
         "code": "BNSS-58",
         "language": "en",
-        "ms": 243.72,
+        "ms": 338.1,
         "route": "extract"
       },
       {
         "code": "BNSS-43",
         "language": "en",
-        "ms": 240.92,
+        "ms": 282.43,
         "route": "extract"
       },
       {
         "code": "BNSS-46",
         "language": "en",
-        "ms": 227.94,
+        "ms": 287.37,
         "route": "extract"
       },
       {
         "code": "BNSS-56",
         "language": "en",
-        "ms": 236.64,
+        "ms": 325.74,
         "route": "extract"
       }
     ]
   },
   "detailed": {
     "n": 4,
-    "p95_ms": 2815.24,
-    "max_ms": 2815.24,
+    "p95_ms": 5135.47,
+    "max_ms": 5135.47,
     "samples": [
       {
         "code": "COI-21A",
         "language": "hi",
-        "ms": 2815.24,
+        "ms": 5135.47,
         "route": "model"
       },
       {
         "code": "COI-21A",
         "language": "ta",
-        "ms": 2799.31,
+        "ms": 4768.01,
         "route": "model"
       },
       {
         "code": "COI-21A",
         "language": "te",
-        "ms": 2560.2,
+        "ms": 4100.45,
         "route": "model"
       },
       {
         "code": "COI-21A",
         "language": "te-Latn",
-        "ms": 61.31,
+        "ms": 165.04,
         "route": "cached-transliterated"
       }
     ]
   },
   "scenarios": {
     "n": 3,
-    "p95_ms": 5095.24,
-    "max_ms": 5095.24,
+    "p95_ms": 5019.68,
+    "max_ms": 5019.68,
     "samples": [
       {
         "code": "BNS-303",
         "language": "en",
-        "ms": 2239.35,
+        "ms": 2422.56,
         "route": "model"
       },
       {
         "code": "BNS-304",
         "language": "en",
-        "ms": 2001.68,
+        "ms": 5019.68,
         "route": "model"
       },
       {
         "code": "BNS-308",
         "language": "en",
-        "ms": 5095.24,
+        "ms": 4897.45,
         "route": "model"
       }
     ]

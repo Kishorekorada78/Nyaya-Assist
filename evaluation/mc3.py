@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path("tools").resolve()))
 from set_role import assign
 
 url = "http://127.0.0.1:" + str(int(sys.argv[1]) if len(sys.argv)>1 else 8086)
-offices = json.loads(Path("src/aid.json").read_text("utf8"))
+offices = json.loads(Path("frontend/src/aid.json").read_text("utf8"))
 districts = {d for o in offices for d in [o["district"], *o["referrals"]]}
 assert len(districts)==61 and len({o["phone"] for o in offices})==47
 assert all(re.fullmatch(r"[6-9]\d{9}",o["phone"]) and "@" in o["email"] for o in offices)

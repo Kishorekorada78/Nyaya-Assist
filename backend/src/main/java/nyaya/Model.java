@@ -138,6 +138,14 @@ class Model {
             return new Result(lang.missing(),"abstain",lang.tag);
         if ("verified".equals(choice)) {
             String reply = legal.call("verified_rule",Map.of("query",question)).path("reply").asText();
+            if(lang==ReplyLanguage.TE || lang==ReplyLanguage.HI || lang==ReplyLanguage.TA){
+                if(!reply.startsWith("Statutory extract"))return new Result(lang.missing(),"abstain",lang.tag);
+                var citation=Pattern.compile("(?m)^([A-Z0-9]+-[A-Z0-9]+) · ").matcher(reply);
+                if(!citation.find())return new Result(lang.unverified(),"reference",lang.tag);
+                String code=citation.group(1), summary=QuickGuide.summary(code,lang);
+                String url=reply.substring(reply.lastIndexOf('\n')+1);
+                return new Result((summary==null?lang.review():summary)+"\n\n"+code+"\n"+url,"reference",lang.tag);
+            }
             return new Result(reply,reply.startsWith("Statutory extract")?"verified":"abstain","en");
         }
         boolean acquired=false;
@@ -167,13 +175,25 @@ class Model {
             var first=hits.get(0);
 
             String code=first.path("code").asText();
+            if(code.equals("COW-17") || code.equals("COW-45")){
+                String guidance=QuickGuide.wages(lang,code.equals("COW-17"),
+                    code.equals("COW-45") || (hits.size()>1 && hits.get(1).path("code").asText().equals("COW-45")));
+                return new Result(guidance+sources,"summary",lang.tag);
+            }
             if(first.path("title").asText().contains("[OCR]") || evidence.length()+question.length()>8500
                     || code.equals("COI-370") || code.equals("COI-238")
                     || (code.startsWith("COI-") && first.path("text").asText().matches("(?is)^.{0,320}omitted by.*"))){
                 return new Result(lang.review()+sources,"reference",lang.tag);
             }
             String source=first.path("text").asText();
-            if(!detailed) {
+            boolean regional=lang==ReplyLanguage.TE || lang==ReplyLanguage.HI || lang==ReplyLanguage.TA;
+            if(!detailed && regional && query.equals(question)){
+                String summary=QuickGuide.summary(code,lang);
+                if(summary!=null)return new Result(summary+sources,"summary",lang.tag);
+            }
+            // For other regional questions generate from verified evidence, never
+            // substitute a raw English extract for an explanation.
+            if(!detailed && !regional) {
                 String guide=QuickGuide.forSection(code,lang);
                 String section=source.length()>1600?source.substring(0,1600)+"…":source;
                 return new Result(guide+"\n\n"+code+"\n"+section+sources,"extract",lang.tag);
@@ -188,6 +208,7 @@ class Model {
             String prompt="""
                 %s Use only the statutory text below. Give a single brief answer (around 12 words) preserving conditions and exceptions. If unclear, say so. Never add names, facts, citations or links.
                 """.formatted(generationLanguage.prompt);
+            if(regional)prompt+=" Reply entirely in the requested script, even if sources or earlier turns use English. ";
             if(generationLanguage==ReplyLanguage.TE){
                 prompt+=" Translate faithfully into natural Telugu. Keep negatives, the responsible party, jurisdiction and exceptions. ";
                 if(shortRule)prompt="Translate this legal text into clear Telugu. Output only the translation, omit numbering and heading. ";
@@ -257,7 +278,7 @@ class Model {
                 && !(answer.contains("సమాన") && answer.contains("రక్షణ") && answer.contains("చట్ట")
                      && answer.contains("భారత") && answer.matches("(?s).*(ప్రభుత్వ|రాజ్య).*")
                      && answer.matches("(?s).*(కూడదు|రాదు|వీలులేదు).*")))
-                return new Result(lang.unverified()+"\n\n"+source+sources,"reference",lang.tag);
+                return new Result(lang.unverified()+sources,"reference",lang.tag);
             if(AnswerCheck.reversesExclusion(answer,evidence.toString()) || AnswerCheck.reject(answer,question) || !generationLanguage.accepts(answer))return new Result(lang.unverified()+sources,"reference",lang.tag);
             String withoutReference=answer;
             if(hits.size()==1 && code.matches("(COI|BNS|BNSS|CPA|MVA|LSA)-[0-9]+[A-Z]*")){
@@ -268,7 +289,7 @@ class Model {
             if(Pattern.compile("(?i)https?://|www\\.|(?:section|article|sec\\.|§)\\s*\\d|₹").matcher(withoutReference).find()
                     || truncated)
                 return new Result(lang.unverified()+sources,"reference",lang.tag);
-            if(shortRule && !fromCloud)sources.insert(0,"\n\n"+source);
+
             if(shortRule && !fromCloud)translations.put(generationLanguage.tag+source,answer);
             if(lang==ReplyLanguage.ROMAN){
                 answer=TeluguLatin.convert(answer);

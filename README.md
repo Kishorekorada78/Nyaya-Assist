@@ -73,7 +73,7 @@ For text-only use, run `.\setup.ps1` instead. Run only one setup variant. Wait f
 
 Keep that terminal open. Once Spring reports that the application started, open [Nyaya Assist](http://127.0.0.1:8086/). Start as a guest or register a new account. Save the recovery code privately if you register.
 
-Setup creates .venv, installs the pinned core Python packages, runs npm ci and the Java and frontend builds, pulls all-minilm:22m and qwen3.5:4b, and runs rebuild-legal.ps1. That script provisions pgvector, checks source hashes, runs OCR, generates embeddings and tests retrieval. First setup can take considerable time on CPU. The voice option adds Whisper Small and Playwright.
+Setup creates .venv, installs the pinned core Python packages, runs `npm.cmd --prefix frontend ci` and the Java and frontend builds, pulls all-minilm:22m and qwen3.5:4b, and runs rebuild-legal.ps1. That script provisions pgvector, checks source hashes, runs OCR, generates embeddings and tests retrieval. First setup can take considerable time on CPU. The voice option adds Whisper Small and Playwright.
 
 ### 4. Verify the installation
 
@@ -92,7 +92,7 @@ try {
 } finally { $env:NYAYA_DB_PASSWORD=$null }
 ```
 
-Expect indexReady to be true, page 55 for BNSS-179 and 33/33 retrieval checks. Gemini can be false. The snapshot contains 555 documents, 13,070 legal records and 15,048 embeddings of 384 dimensions. In the browser, open Legal sources and search for COI, then filter provisions by 21A. The citation should open page 42. If you installed voice, run `.\.venv\Scripts\python.exe -X utf8 evaluation/flows.py` for synthetic voice, drafts and PDF checks.
+Expect indexReady to be true, page 55 for BNSS-179 and 44/44 retrieval checks. Gemini can be false. The snapshot contains 556 documents, 13,072 legal records and 15,054 embeddings of 384 dimensions. In the browser, open Legal sources and search for COI, then filter provisions by 21A. The citation should open page 42. If you installed voice, run `.\.venv\Scripts\python.exe -X utf8 evaluation/flows.py` for synthetic voice, drafts and PDF checks.
 
 ### 5. Stop, restart or update
 
@@ -103,7 +103,36 @@ Set-Location "$HOME\Nyaya-Assist"
 .\start.ps1
 ```
 
-For a code update, stop the app, check `git status`, then run `git pull --ff-only`, `npm.cmd ci`, `.\build.ps1` and `.\start.ps1`. A rebuild may update legal/manifest.json with locally verified PDF hashes. Review local changes before pulling. For a deliberate index refresh run `.\rebuild-legal.ps1` while the app is stopped and Ollama is running. It replaces legal tables only. Keep the local source and vector caches for retries.
+**Upgrading from the previous Phase 2 release requires an index refresh.** Stop the backend and Vite. Leave Ollama running. Review any local edits before pulling. In PowerShell 7 at the project root run these commands in order, stopping on errors.
+
+~~~powershell
+git status
+git pull --ff-only
+npm.cmd --prefix frontend ci
+.\build.ps1
+.\rebuild-legal.ps1
+.\test-all.ps1
+.\start.ps1
+~~~
+
+The rebuild replaces legal tables only and reuses local document and vector caches. The previous 13,070-record database will report indexReady=false until refreshed. Fresh setup already includes this step.
+
+Spring serves `frontend/dist/` at port 8086. For live development run `npm.cmd --prefix frontend run dev -- --host 127.0.0.1 --port 5173` in another terminal and visit http://127.0.0.1:5173/#chat with the backend running.
+
+### Test unpaid wages
+
+Choose New chat and leave **Reply in** on **Auto-detect**. An explicit language selection overrides detection for that chat.
+
+| Language | Sample question |
+|---|---|
+| Telugu | నా జీతం ఇవ్వడం లేదు |
+| Hindi | तीन महीने से मेरी सैलरी नहीं मिली |
+| Tamil | எனக்கு மூன்று மாதங்களாக சம்பளம் கிடைக்கவில்லை |
+| English | My employer has not paid my salary for three months. |
+
+Expect guidance in the same language with links to [section 17](https://www.labour.gov.in/static/uploads/2025/06/c328da14bbb15fc4ad571dc33e7a4ab3.pdf#page=9) and [section 45](https://www.labour.gov.in/static/uploads/2025/06/c328da14bbb15fc4ad571dc33e7a4ab3.pdf#page=20) of the Code on Wages. Select Draft complaint → Wage theft for an editable document. Verified answers checks one provision at a time. Try COW-17 and COW-45 separately. This release indexes only these two wage provisions. Minimum wages, deductions, tax and bonuses require other sources.
+
+With Chrome installed and the backend running, run `.\.venv\Scripts\python.exe -X utf8 evaluation/language_switch.py` and `.\.venv\Scripts\python.exe -X utf8 evaluation/wages.py`. Both are included in the full suite.
 
 ### Troubleshooting
 
@@ -126,7 +155,7 @@ Run the full suite from the repository root after full setup. Stop the interacti
 
 If you already have the previous version, stop the app, review local changes with `git status`, and run `git pull --ff-only` when the working tree is clean. Run `.\setup.ps1 -WithVoice` to refresh dependencies and rebuild the index. Skip the next dependency-only command in that case.
 
-For an existing checkout, run npm.cmd ci and install the local voice dependency with this command before rebuilding.
+For an existing checkout, run `npm.cmd --prefix frontend ci` and install the local voice dependency with this command before rebuilding.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install espeakng-loader==0.2.4
@@ -174,7 +203,7 @@ This builds the app, checks retrieval, starts temporary loopback servers on unus
 Reports are in .venv/results/coverage/index.html, .venv/results/coverage.csv, .venv/results/mc2.json, .venv/results/lighthouse.json, .venv/results/chat-*.json and .venv/performance.json. Use the [Phase 2 report](PHASE-2-REPORT.md) for the measured scope and limitations.
 
 - On first launch select a language and follow three short steps. Use Settings to replay the introduction or enable spoken replies. A device-local voice is preferred. If unavailable, the loopback server synthesizes plain text using eSpeak NG. The fallback reads up to 700 characters. The speech output is synthetic and local. Avoid playing personal details on shared devices.
-- Normal chat shows a localized reading prompt and original source excerpt. In Settings select Detailed AI explanation for model-generated answers. Explicit Gemini consent also enables generation. Verified answers retain the original statutory wording. Tests measure match to the source snapshot, not current applicability.
+- Auto-detect follows the question independently of the screen language. Common questions use localized summaries with links to original sources. Other regional queries can require Ollama and may take longer. In Settings select Detailed AI explanation for model-generated answers. Explicit Gemini consent also enables generation. Verified answers retain the original statutory wording. Tests measure match to the source snapshot, not current applicability.
 - Use Draft complaint to choose a scenario and answer five questions. Review and edit before downloading. For Indian scripts use Print / Save as PDF, then select Save as PDF in Chrome. Nothing is filed automatically.
 - Find help covers district searches and referrals. Check displayed jurisdiction and contact details before travel. The location calculation stays on the device.
 - NYAYA_TEST_PORT overrides the test URL for the individual Python browser, speech, accuracy and performance scripts and verify.mjs. Default 8086. The suite allocates its own ports. NYAYA_DB_PASSWORD is supplied to local processes by database.ps1. Keep the encrypted project credentials under the Windows profile private. No credentials belong in a commit.
@@ -185,7 +214,7 @@ Ollama remains the default. To enable the per-message Gemini checkbox, set GEMIN
 
 The checkbox resets on send. A cloud request includes the current question and retrieved public text, or only the public provision for direct translation. Previous messages are excluded. Avoid personal information. Transport failures fall back to Ollama. A source-only response can be returned if generation times out or fails validation. Verified answers and emergency routing stay local.
 
-Short direct lookups can return the English source immediately. For short local provision summaries in Indian languages, the original text follows the generated takeaway so you can check conditions and exceptions. The server caches up to 64 short public provision summaries in memory so Roman Telugu can reuse them. Dictation records up to 60 seconds in the browser and transcribes locally with Whisper. The app passes PCM audio in memory and does not save recordings. Transcript text is editable before submission. New chat stops dictation and playback and resets cloud consent. For fresh installations run these commands from the repository root.
+Short direct lookups can return the English source immediately. For short local provision summaries in Indian languages, expand the linked provision to check its original wording, conditions and exceptions. The server caches up to 64 short public provision summaries in memory so Roman Telugu can reuse them. Dictation records up to 60 seconds in the browser and transcribes locally with Whisper. The app passes PCM audio in memory and does not save recordings. Transcript text is editable before submission. New chat stops dictation and playback and resets cloud consent. For fresh installations run these commands from the repository root.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install faster-whisper==1.2.1

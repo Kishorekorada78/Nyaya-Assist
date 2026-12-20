@@ -61,6 +61,7 @@ with server('accounts') as url:
 with server('chat') as url:
     run('node','verify.mjs')
     py('evaluation/flows.py')
+    py('evaluation/wages.py')
 with server('roles'):
     py('evaluation/mc3.py',os.environ['NYAYA_TEST_PORT'])
 with server('accuracy'):
@@ -70,8 +71,9 @@ with server('performance'):
 with server('accessibility') as url:
     py('evaluation/speech.py')
     py('evaluation/mobile.py')
+    py('evaluation/language_switch.py')
     py('evaluation/accessibility.py')
-    run('node','node_modules/lighthouse/cli/index.js',url+'#chat','--only-categories=accessibility',
+    run('node','frontend/node_modules/lighthouse/cli/index.js',url+'#chat','--only-categories=accessibility',
         '--chrome-flags=--headless --disable-gpu','--output=json','--output-path=./.venv/results/lighthouse.json','--quiet')
     score=json.loads((out/'lighthouse.json').read_text('utf8'))['categories']['accessibility']['score']
     print('Lighthouse accessibility (first visit)',score*100)

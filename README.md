@@ -2,7 +2,7 @@
 
 **First time on Windows?** Install the prerequisites below, clone the repository and run `.\setup.ps1 -WithVoice`. After setup finishes, run `.\test-all.ps1` for the full Phase 2 checks. Then use `.\start.ps1` to launch the app. For later starts, only the last command is needed.
 
-[Setup](#1-install-prerequisites) · [Testing](#phase-2-testing-and-demo) · [Troubleshooting](#troubleshooting) · [Measured results](PHASE-2-REPORT.md)
+[First install](#1-install-prerequisites) · [Run all services](#run-all-services) · [Check the API](#terminal-5--api-and-speech) · [Shutdown](#stop-the-services) · [Testing](#phase-2-testing-and-demo) · [Demo](PHASE-2-DEMO.md) · [Troubleshooting](#troubleshooting) · [Measured results](PHASE-2-REPORT.md)
 
 Local legal-information assistant for India with a React frontend, Spring Boot backend, Python MCP tools, PostgreSQL with pgvector and Ollama.
 
@@ -140,7 +140,7 @@ With Chrome installed and the backend running, run `.\.venv\Scripts\python.exe -
 |---|---|
 | Missing command or wrong Java version | Reopen PowerShell after editing PATH. Compare java, javac and the Java version reported by Maven. Run setup.ps1 -CheckOnly again. |
 | pgvector compilation fails | Check C:\msys64\ucrt64\bin\gcc.exe and the PostgreSQL 19 files include\server\postgres.h and lib\postgres.lib. Run .\setup-vector.ps1 again after fixing prerequisites. |
-| Port already in use | Check `Get-NetTCPConnection -State Listen -LocalPort 8086,55432,11434`. Stop a duplicate app you started. The project database and Ollama may already own their expected ports. |
+| Port already in use | Check `Get-NetTCPConnection -State Listen -LocalPort 5173,8086,55432,11434`. Stop a duplicate app you started. The project database and Ollama may already own their expected ports. |
 | Download interrupted or model missing | Check `ollama list`. Start Ollama, check internet access and rerun the same setup command. Keep legal/states and legal/vectors.sqlite. |
 | Source checksum or page mismatch | Stop and review the named source. Do not bypass the check. Five known India Code PDFs may change stamps and are checked against reviewed text and page images. Other changes require a new reviewed snapshot. |
 | Legal sources unavailable or indexReady false | Stop the app, run .\rebuild-legal.ps1, check the last failing step and restart after the retrieval tests pass. |
@@ -148,6 +148,143 @@ With Chrome installed and the backend running, run `.\.venv\Scripts\python.exe -
 | HTTP 429 during repeated tests | Wait a minute for the local rate limit to reset before retrying. |
 
 The project database, extension and Windows-protected credentials are stored under %LOCALAPPDATA%\NyayaAssist. Do not copy that folder between accounts or delete it to troubleshoot. Never commit secrets, account data, model weights or downloaded PDFs. The [local audit](LOCAL-AUDIT.md) records the tested configuration and known limits. Tests check software behavior and do not establish legal accuracy.
+
+## Run all services
+
+Use PowerShell 7. Start each new terminal in the repository root, where `start.ps1` lives. For the clone above run `Set-Location "$HOME\Nyaya-Assist"`. On the original development laptop run `Set-Location C:\NayaAssist`. Choose the path that contains your checkout.
+
+**Everyday use after setup** needs just one terminal. If you already started the app in step 3, go straight to [verification](#4-verify-the-installation).
+
+```powershell
+.\start.ps1
+```
+
+Open [the built application](http://127.0.0.1:8086/#chat). The launcher starts the project database and local Ollama if needed, then runs Spring Boot. Spring serves the built React frontend and the API on the same port. Keep this terminal open. Use the separate terminals below for development or to demonstrate the services individually.
+
+| Component | Address or process | How it starts |
+|---|---|---|
+| PostgreSQL and pgvector | 127.0.0.1:55432, database `nyaya` | `database.ps1` starts the private cluster. pgvector runs inside PostgreSQL. |
+| Ollama | 127.0.0.1:11434 | Desktop app or `ollama serve`. The default models are `all-minilm:22m` for embeddings and `qwen3.5:4b` for generation. |
+| Spring Boot and REST API | [Port 8086](http://127.0.0.1:8086/) | `.\start.ps1` reads local credentials and launches Java. |
+| React development server | [Port 5173](http://127.0.0.1:5173/#chat) | Optional Vite server. It forwards `/api` to 8086. |
+| Legal retrieval and citation checks | `tools/legal_mcp.py` | Java manages this Python process over standard input and output. No separate HTTP port. |
+| Dictation and speech | `tools/transcribe.py` and `tools/speak.py` | The backend starts these when needed. Speech playback can also use a local browser voice. |
+
+### Terminal 1 — Ollama
+
+If Ollama Desktop is running, the first command returns installed models. If the service is offline, the second block starts it in the foreground. Keep that window open.
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:11434/api/tags | Select-Object -ExpandProperty models
+```
+
+```powershell
+ollama serve
+```
+
+In a free terminal, check installed models. Pull only missing models. Setup normally installs both.
+
+```powershell
+ollama list
+# Run the corresponding command only if a model is missing.
+# ollama pull all-minilm:22m
+# ollama pull qwen3.5:4b
+ollama ps
+```
+
+`ollama ps` shows loaded models. An empty list before the first request is normal.
+
+### Terminal 2 — PostgreSQL, pgvector and RAG
+
+After the initial setup, use this block to start or reuse the project cluster, check the actual index and run retrieval tests. The first line starts with a dot followed by a space so the script can configure this shell. The query is read-only. It disables the Windows pager to avoid the missing `cat` error.
+
+```powershell
+. .\database.ps1
+$previousPassword = $env:PGPASSWORD
+try {
+    $env:PGPASSWORD = $env:NYAYA_DB_PASSWORD
+    $sql = @'
+SELECT current_database() AS database, extversion AS pgvector,
+       (SELECT count(*) FROM legal_sections) AS sections,
+       (SELECT count(*) FROM legal_chunks) AS chunks,
+       (SELECT vector_dims(embedding) FROM legal_chunks LIMIT 1) AS dimensions
+FROM pg_extension WHERE extname = 'vector';
+'@
+    & "$pg\psql.exe" -X -w -P pager=off -h 127.0.0.1 -p 55432 -U nyaya_app -d nyaya -c $sql
+    if ($LASTEXITCODE) { throw 'Database check failed' }
+    $env:PGPASSWORD = $previousPassword
+    .\.venv\Scripts\python.exe -X utf8 tools/test_retrieval.py
+    if ($LASTEXITCODE) { throw 'Retrieval check failed' }
+} finally {
+    $env:PGPASSWORD = $previousPassword
+    $env:NYAYA_DB_PASSWORD = $null
+    Remove-Variable previousPassword
+}
+```
+
+Expect one row for `nyaya`, a pgvector version, **13,072 sections**, **15,054 chunks**, **384 dimensions** and **44/44 retrieval checks**. This terminal can close when the checks finish. For a missing or older index, follow the [refresh instructions](#5-stop-restart-or-update) with the backend stopped.
+
+### Terminal 3 — Spring Boot backend
+
+Skip this step if the single-terminal launcher is already running. After source changes, stop the old backend, build and start from the repository root.
+
+```powershell
+.\build.ps1
+.\start.ps1
+```
+
+The build packages Java and compiles React. Wait for `Started App` before sending API requests. Keep the terminal open. On later starts you can skip the build if the code is unchanged.
+
+### Terminal 4 — React frontend
+
+Use this terminal for live frontend edits. The first command installs dependencies from the lockfile and is only needed after a fresh checkout or dependency changes. Stop an existing Vite process before running it.
+
+```powershell
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Open [the development chat](http://127.0.0.1:5173/#chat). Keep both this terminal and the Java terminal open. To refresh the built frontend on port 8086 after editing React, run `npm.cmd --prefix frontend run build` from a free terminal and refresh the browser.
+
+### Terminal 5 — API and speech
+
+These checks use the backend directly. To test the Vite proxy as well, repeat with `$base = 'http://127.0.0.1:5173'` while Terminal 4 is running.
+
+```powershell
+$base = 'http://127.0.0.1:8086'
+Invoke-RestMethod "$base/api/providers"
+(Invoke-RestMethod "$base/api/laws/COW-17").page
+$body = @{
+    message = 'నా జీతం ఇవ్వడం లేదు'
+    language = 'auto'
+    detailed = $false
+    save = $false
+    context = @()
+} | ConvertTo-Json
+$answer = Invoke-RestMethod -Method Post -Uri "$base/api/chat" -Headers @{'X-Nyaya'='1'} -ContentType 'application/json; charset=utf-8' -Body $body
+$answer | Format-List language,route,reply
+.\.venv\Scripts\python.exe -X utf8 evaluation/speech.py
+```
+
+Expect `indexReady=True`, PDF page 9, language `te`, route `summary`, and references to `COW-17` and `COW-45`. Local mode works with `gemini=False`. The speech script checks WAV output in four languages. For microphone input, allow microphone access in Chrome, dictate a fictional question and press Stop. Check the transcript before sending.
+
+### Stop the services
+
+1. Press **Ctrl+C** in the Vite terminal if it is running, then in the Spring Boot terminal. The API and application-managed Python tools stop with the backend.
+2. If you started `ollama serve` yourself, press **Ctrl+C** there after other local model tasks finish. Ollama Desktop can stay open.
+3. The private PostgreSQL cluster can stay running. To shut it down, finish all tests and close database clients first. Run the following only for the standard Windows installation. Smart shutdown waits for active clients.
+
+```powershell
+$bin = if ($env:NYAYA_PG_BIN) { $env:NYAYA_PG_BIN } else { "$env:ProgramFiles\PostgreSQL\19\bin" }
+& "$bin\pg_ctl.exe" -D "$env:LOCALAPPDATA\NyayaAssist\pg19" -m smart -w stop
+```
+
+To see which services remain active, run this command. An absent port has no listener.
+
+```powershell
+Get-NetTCPConnection -State Listen -LocalPort 5173,8086,11434,55432 -ErrorAction SilentlyContinue |
+    Select-Object LocalAddress,LocalPort,OwningProcess
+```
 
 ## Phase 2 testing and demo
 
